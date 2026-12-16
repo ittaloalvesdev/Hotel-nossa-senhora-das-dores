@@ -181,7 +181,7 @@ main{padding:28px clamp(16px,4vw,44px) 120px;max-width:1180px;width:100%}
 
 <script>
 {
-const C=['quartos','hospedes','reservas','lancamentos','atividades','equipe'];
+const C=['quartos','hospedes','reservas','lancamentos','atividades','equipe','envios'];
 const SUPA_URL='https://wenznyaksdpaajbjoqhs.supabase.co',SUPA_KEY='sb_publishable_TzGSqaP1G_EdBOwN3z5I5A_1fT567gp';
 const S={};C.forEach(c=>S[c]={});
 let db=null,user=null,uidMe='',nomeMe='',funcao='',demoMode=false,route='inicio',busca='',fres='ativas',andar='todos',mDias=14,mesFin='',sheetOpen=false;
@@ -219,6 +219,7 @@ const IC={
  reservas:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>',
  hospedes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.7 2.8 2.5 3 5.5"/>',
  quartos:'<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
+ lembretes:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
  governanca:'<path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
  financeiro:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9v6M18 9v6"/>',
  relatorios:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
@@ -226,8 +227,8 @@ const IC={
  atividades:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  mais:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
  mais2:'<path d="M12 5v14M5 12h14"/>',busca:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',chev:'<path d="m9 6 6 6-6 6"/>'};
-const PAGES=[['inicio','Início'],['mapa','Mapa'],['reservas','Reservas'],['hospedes','Hóspedes'],['quartos','Quartos'],['governanca','Governança'],['financeiro','Financeiro'],['relatorios','Relatórios'],['equipe','Equipe'],['atividades','Atividades']];
-const PERM={gerente:PAGES.map(p=>p[0]),recepcao:['inicio','mapa','reservas','hospedes','quartos','governanca','atividades'],governanca:['governanca','quartos']};
+const PAGES=[['inicio','Início'],['mapa','Mapa'],['reservas','Reservas'],['hospedes','Hóspedes'],['lembretes','Lembretes'],['quartos','Quartos'],['governanca','Governança'],['financeiro','Financeiro'],['relatorios','Relatórios'],['equipe','Equipe'],['atividades','Atividades']];
+const PERM={gerente:PAGES.map(p=>p[0]),recepcao:['inicio','mapa','reservas','hospedes','lembretes','quartos','governanca','atividades'],governanca:['governanca','quartos']};
 const pode=p=>(PERM[funcao]||[]).includes(p);
 
 /* ---------- dados ---------- */
@@ -243,9 +244,9 @@ const conflito=(qid,e,s,ign)=>arr('reservas').some(r=>r.id!==ign&&r.quartoId===q
 /* ---------- moldura ---------- */
 function frame(){
   const allowed=PAGES.filter(p=>pode(p[0]));
-  const pend=arr('equipe').filter(e=>e.funcao==='pendente'&&e.ativo).length;
-  const link=([k,t])=>`<a class="nav" href="#${k}" ${k===route?'aria-current="page"':''}>${I(IC[k])}${t}${k==='equipe'&&pend?`<span class="badge">${pend}</span>`:''}</a>`;
-  const opera=allowed.filter(p=>['inicio','mapa','reservas','hospedes','quartos','governanca'].includes(p[0])),adm=allowed.filter(p=>!opera.includes(p));
+  const pend=arr('equipe').filter(e=>e.funcao==='pendente'&&e.ativo).length,urg=pode('lembretes')?lembretesUrgentes():0;
+  const link=([k,t])=>`<a class="nav" href="#${k}" ${k===route?'aria-current="page"':''}>${I(IC[k])}${t}${k==='equipe'&&pend?`<span class="badge">${pend}</span>`:''}${k==='lembretes'&&urg?`<span class="badge">${urg}</span>`:''}</a>`;
+  const opera=allowed.filter(p=>['inicio','mapa','reservas','hospedes','lembretes','quartos','governanca'].includes(p[0])),adm=allowed.filter(p=>!opera.includes(p));
   $('#side').innerHTML=`<div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#1B3F8B"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#FFFFFF"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#FFFFFF"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#DCE9F7"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#DCE9F7"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="28.4" y="44" width="7.2" height="1.8" rx=".9" fill="#4A86C5"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/></svg><div><small>HOTEL</small><b>Nossa Senhora das Dores</b></div></div>
   ${opera.map(link).join('')}${adm.length?`<div class="navsec">Administração</div>${adm.map(link).join('')}`:''}
   <div class="me"><div class="av">${esc(iniciais(nomeMe))}</div><div class="who"><b>${esc(nomeMe||'Usuário')}</b><span>${esc(FUN[funcao]||'')}</span></div><button data-a="sair">Sair</button></div>`;
@@ -295,6 +296,7 @@ V.inicio=()=>{
   <div class="kc"><span>Governança</span><b>${li}</b><small>em limpeza${ma?` · ${ma} em manutenção`:''}</small></div></div>
   <div class="cols"><div><p class="gh">Chegadas</p><div class="group">${ch.map(r=>resRow(r,`<button class="act" data-a="checkin" data-id="${r.id}">Check-in</button>`)).join('')||'<p class="empty">Nenhuma chegada pendente.</p>'}</div></div>
   <div><p class="gh">Saídas</p><div class="group">${sa.map(r=>resRow(r,`<button class="act alt" data-a="checkout" data-id="${r.id}">Check-out</button>`)).join('')||'<p class="empty">Nenhuma saída hoje.</p>'}</div></div></div>
+  ${pode('lembretes')&&eventos().length?`<p class="gh"><span>Lembretes</span><a href="#lembretes" style="color:var(--acc);text-decoration:none;font-weight:600">Ver todos</a></p><div class="group" style="margin-bottom:22px">${eventos().slice(0,3).map(cardEvento).join('')}</div>`:''}
   <div class="tools"><h2 style="font-size:22px;margin-right:auto">Quartos agora</h2>${segAndar()}</div>
   <div class="legend"><span><i style="background:var(--manto)"></i>Ocupado</span><span><i style="border:2px solid var(--ceu)"></i>Chega hoje</span><span><i style="border:2px solid var(--warn)"></i>Limpeza</span><span><i style="border:2px dashed var(--bad)"></i>Manutenção</span></div>
   ${tilesPorAndar(filtraAndar(qs))}`;
@@ -376,10 +378,68 @@ V.atividades=()=>{
 V.mais=()=>head('Mais')+`<div class="group">${PAGES.filter(p=>pode(p[0])).slice(4).map(([k,t])=>`<a class="rowi" href="#${k}" style="color:inherit;text-decoration:none"><span style="color:var(--acc)">${I(IC[k])}</span><div class="t"><b>${t}</b></div>${I(IC.chev).replace('class="i"','class="i chev"')}</a>`).join('')}</div>
 <div class="group" style="margin-top:22px"><div class="rowi"><div class="av">${esc(iniciais(nomeMe))}</div><div class="t"><b>${esc(nomeMe)}</b><small>${esc(FUN[funcao])}</small></div><button class="act alt" data-a="sair">Sair</button></div></div>`;
 
+/* ---------- lembretes ---------- */
+const ROMARIAS=[[1,17,1,17,'Memória da Beata Maria de Araújo'],[1,18,1,20,'Romaria de São Sebastião'],[1,29,2,2,'Romaria de Nossa Senhora das Candeias'],[3,24,3,24,'Romaria do Nascimento do Padre Cícero'],[7,20,7,20,'Romaria da Memória do Padre Cícero'],[9,10,9,15,'Romaria de Nossa Senhora das Dores'],[9,24,10,5,'Romaria de São Francisco'],[10,29,11,2,'Romaria de Finados'],[11,30,11,30,'Romaria da Ordenação do Padre Cícero'],[12,23,1,6,'Romaria do Ciclo Natalino']];
+const MSG={
+ romaria:'Olá, {nome}! Aqui é do Hotel Nossa Senhora das Dores, em Juazeiro do Norte. A {evento} está chegando ({datas}). Vem para a romaria? Garanta já o seu quarto: é só responder esta mensagem. Será uma alegria receber você de novo!',
+ aniversario:'Feliz aniversário, {nome}! Toda a equipe do Hotel Nossa Senhora das Dores deseja a você um novo ano de muita saúde, paz e bênçãos de Nossa Senhora. Esperamos rever você em breve aqui em Juazeiro!',
+ natal:'{nome}, a família do Hotel Nossa Senhora das Dores deseja a você e aos seus um Santo e Feliz Natal! Que o Menino Jesus abençoe o seu lar. Obrigado pela confiança neste ano.',
+ anonovo:'Feliz Ano Novo, {nome}! Que {ano} seja de muita fé, saúde e boas romarias. Conte sempre com o Hotel Nossa Senhora das Dores, em Juazeiro do Norte.',
+ pascoa:'Feliz Páscoa, {nome}! Que a alegria do Cristo ressuscitado esteja na sua casa. Um abraço de toda a equipe do Hotel Nossa Senhora das Dores.'};
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),dd=((h+l-7*m+114)%31)+1;return ymd(new Date(y,mo-1,dd))}
+const mes3=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const dtx=s=>`${Number(s.slice(8,10))} ${mes3[Number(s.slice(5,7))-1]}`;
+const faixaTx=(a,b)=>a===b?dtx(a):`${dtx(a)} a ${dtx(b)}`;
+const diasAte=s=>Math.round((parse(s)-parse(hoje()))/864e5);
+const primeiroNome=n=>String(n||'').trim().split(/\s+/)[0]||'';
+function fone(t){let d=String(t||'').replace(/\D/g,'');if(!d)return'';if(d.startsWith('0'))d=d.replace(/^0+/,'');if(d.length===10||d.length===11)d='55'+d;return d.length>=12?d:''}
+function eventos(){
+  const h=hoje(),y=Number(h.slice(0,4)),out=[];
+  for(const yy of [y-1,y,y+1]){
+    ROMARIAS.forEach(([m1,d1,m2,d2,nome])=>{const ini=ymd(new Date(yy,m1-1,d1)),fim=ymd(new Date(m2<m1?yy+1:yy,m2-1,d2));
+      out.push({id:`rom-${ini}`,tipo:'romaria',titulo:nome,ini,fim,aviso:30,msg:MSG.romaria})});
+    out.push({id:`natal-${yy}`,tipo:'natal',titulo:'Natal',ini:`${yy}-12-25`,fim:`${yy}-12-25`,aviso:10,msg:MSG.natal});
+    out.push({id:`anonovo-${yy+1}`,tipo:'anonovo',titulo:'Ano Novo',ini:`${yy+1}-01-01`,fim:`${yy+1}-01-01`,aviso:7,msg:MSG.anonovo,ano:yy+1});
+    const p=pascoa(yy);out.push({id:`pascoa-${yy}`,tipo:'pascoa',titulo:'Páscoa',ini:p,fim:p,aviso:7,msg:MSG.pascoa});
+  }
+  arr('hospedes').forEach(g=>{if(!g.nascimento||g.nascimento.length<10)return;
+    for(const yy of [y,y+1]){const d=`${yy}-${g.nascimento.slice(5)}`;if(d.slice(5)==='02-29'&&!(new Date(yy,1,29).getMonth()===1))continue;
+      out.push({id:`aniv-${g.id}-${yy}`,tipo:'aniversario',titulo:`Aniversário de ${g.nome}`,ini:d,fim:d,aviso:7,msg:MSG.aniversario,hospedeId:g.id})}});
+  return out.filter(e=>{const ate=diasAte(e.ini);return ate<=e.aviso&&e.fim>=h}).sort((a,b)=>a.ini.localeCompare(b.ini));
+}
+function destinatarios(e){
+  if(e.hospedeId){const g=S.hospedes[e.hospedeId];return g?[{id:e.hospedeId,...g}]:[]}
+  const est={};arr('reservas').forEach(r=>{if(r.status!=='cancelada'&&(!est[r.hospedeId]||r.entrada>est[r.hospedeId]))est[r.hospedeId]=r.entrada});
+  return arr('hospedes').filter(g=>est[g.id]).map(g=>({...g,ultima:est[g.id],jaReservou:e.tipo==='romaria'&&arr('reservas').some(r=>r.hospedeId===g.id&&ativa(r)&&r.entrada<=e.fim&&r.saida>e.ini)})).sort((a,b)=>(a.jaReservou-b.jaReservou)||b.ultima.localeCompare(a.ultima));
+}
+const enviado=(e,hid)=>S.envios[`${e.id}-${hid}`];
+const textoMsg=(t,e,nome)=>t.replaceAll('{nome}',nome).replaceAll('{evento}',e.titulo).replaceAll('{datas}',faixaTx(e.ini,e.fim)).replaceAll('{ano}',String(e.ano||''));
+const quando=e=>{const n=diasAte(e.ini);return n<=0?(e.ini===e.fim?'Hoje':'Acontecendo agora'):n===1?'Amanhã':`Em ${n} dias`};
+const lembretesUrgentes=()=>eventos().filter(e=>diasAte(e.ini)<=7&&destinatarios(e).some(g=>!enviado(e,g.id)&&!g.jaReservou)).length;
+function cardEvento(e){
+  const ds=destinatarios(e),ok=ds.filter(g=>enviado(e,g.id)).length,alvo=ds.filter(g=>!g.jaReservou).length;
+  const tag={romaria:'Romaria',aniversario:'Aniversário',natal:'Data festiva',anonovo:'Data festiva',pascoa:'Data festiva'}[e.tipo];
+  return `<div class="rowi" role="button" tabindex="0" data-a="verLembrete" data-id="${esc(e.id)}"><div class="ini" style="font-size:12px;line-height:1.05;text-align:center">${esc(dtx(e.ini)).replace(' ','<br>')}</div><div class="t"><b>${esc(e.titulo)}</b><small>${esc(tag)} · ${esc(faixaTx(e.ini,e.fim))} · ${esc(quando(e))}</small></div><span class="pill ${alvo&&ok>=alvo?'ok':''}">${ds.length?`${ok}/${alvo} enviadas`:'Sem contatos'}</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`;
+}
+V.lembretes=()=>{
+  const ev=eventos(),grupos=[['Romarias chegando',ev.filter(e=>e.tipo==='romaria')],['Aniversários',ev.filter(e=>e.tipo==='aniversario')],['Datas festivas',ev.filter(e=>['natal','anonovo','pascoa'].includes(e.tipo))]];
+  return head('Lembretes','Mensagens prontas para enviar aos hóspedes')+grupos.map(([t,l])=>`<p class="gh">${t}</p><div class="group" style="margin-bottom:22px">${l.map(cardEvento).join('')||`<p class="empty">${t==='Aniversários'?'Nenhum aniversário nos próximos 7 dias. Cadastre a data de nascimento dos hóspedes para receber este lembrete.':'Nada nos próximos dias.'}</p>`}</div>`).join('')+
+  `<p class="note">As romarias aparecem 30 dias antes; Natal, Ano Novo e Páscoa, de 7 a 10 dias antes; aniversários, 7 dias antes. A mensagem vai para quem já se hospedou e tem telefone. Quem já tem reserva para a romaria aparece marcado.</p>`;
+};
+let evAtual=null;
+function verLembrete(id){
+  const e=eventos().find(x=>x.id===id);if(!e)return;evAtual=e;
+  const ds=destinatarios(e);
+  sheet(e.titulo,`<div class="det"><small>${esc(faixaTx(e.ini,e.fim))} · ${esc(quando(e))}</small><h2>${esc(e.titulo)}</h2></div>
+  <div><p class="gh">Mensagem (pode editar antes de enviar)</p><div class="fg"><label class="ta" style="display:block;padding:0 16px"><textarea id="lMsg" style="width:100%;text-align:left;min-height:140px">${esc(e.msg.replaceAll('{evento}',e.titulo).replaceAll('{datas}',faixaTx(e.ini,e.fim)).replaceAll('{ano}',String(e.ano||'')))}</textarea></label></div><p class="note" style="margin:6px 4px 0">{nome} vira o primeiro nome de cada hóspede.</p></div>
+  <button type="button" class="big alt" data-a="copiaMsg">Copiar mensagem para lista de transmissão</button>
+  <div><p class="gh"><span>${ds.length} hóspede(s)</span></p><div class="group">${ds.map(g=>{const f=fone(g.telefone),s=enviado(e,g.id);return `<div class="rowi"><div class="ini">${esc(iniciais(g.nome))}</div><div class="t"><b>${esc(g.nome)}</b><small>${esc(g.telefone||'Sem telefone')}${g.jaReservou?' · já reservou':''}${s?` · enviada ${esc(br(s.quando.slice(0,10)))}`:''}</small></div>${f?`<button type="button" class="act ${s?'alt':''}" data-a="wpp" data-id="${esc(g.id)}">${s?'Reenviar':'WhatsApp'}</button>`:''}</div>`}).join('')||'<p class="empty">Ninguém para enviar ainda. Os hóspedes aparecem aqui depois da primeira estadia.</p>'}</div></div>`,null);
+}
+
 /* ---------- folhas ---------- */
 let onOk=null;
 function sheet(t,body,ok,okLabel='Salvar'){
-  $('#shT').textContent=t;$('#shB').innerHTML=body;onOk=ok;$('#shO').textContent=okLabel;$('#shO').classList.toggle('hide',!ok);
+  $('#shT').textContent=t;$('#shB').innerHTML=body;onOk=ok;$('#shO').textContent=okLabel;$('#shC').textContent=ok?'Cancelar':'Fechar';$('#shO').classList.toggle('hide',!ok);
   sheetOpen=true;$('#veil').classList.add('on');$('#sheet').classList.add('on');setTimeout(()=>($('#shB').querySelector('input:not([type=hidden]),select')||$('#shC')).focus(),60);
 }
 function fechar(){sheetOpen=false;$('#veil').classList.remove('on');$('#sheet').classList.remove('on');render()}
@@ -486,6 +546,13 @@ const ACT={novaRes:b=>formRes(null,{q:b.dataset.q,d:b.dataset.d}),verRes:b=>verR
 const confirmaDel=(c,t)=>b=>{if(b.dataset.ok){const n=S[c][b.dataset.id];del(c,b.dataset.id,t(n));fechar();toast('Excluído')}else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar'}};
 ACT.delHosp=b=>{if(arr('reservas').some(r=>r.hospedeId===b.dataset.id&&ativa(r)))return toast('Esse hóspede tem reserva ativa.');confirmaDel('hospedes',n=>'Excluiu o hóspede '+n.nome)(b)};
 ACT.delQto=b=>{if(arr('reservas').some(r=>r.quartoId===b.dataset.id&&ativa(r)))return toast('Esse quarto tem reserva ativa.');confirmaDel('quartos',n=>'Excluiu o quarto '+n.numero)(b)};
+ACT.verLembrete=b=>verLembrete(b.dataset.id);
+ACT.wpp=b=>{const e=evAtual,g=S.hospedes[b.dataset.id];if(!e||!g)return;const t=textoMsg($('#lMsg').value,e,primeiroNome(g.nome));
+  window.open(`https://wa.me/${fone(g.telefone)}?text=${encodeURIComponent(t)}`,'_blank','noopener');
+  const id=`${e.id}-${b.dataset.id}`,novo=!S.envios[id];S.envios[id]={evento:e.id,hospedeId:b.dataset.id,quando:agora(),por:uidMe};
+  if(db)(novo?db.from('envios').insert({id,data:S.envios[id]}):db.from('envios').update({data:S.envios[id]}).eq('id',id)).then(()=>{});
+  log(`Enviou mensagem (${e.titulo}) para ${g.nome}`);b.textContent='Reenviar';b.classList.add('alt')};
+ACT.copiaMsg=async b=>{const e=evAtual;const base=$('#lMsg').value.replace(/,\s*\{nome\}(?=[!,.])/g,'').replace(/^\{nome\},\s*(\S)/,(m,c)=>c.toUpperCase()).replaceAll('{nome}','');const t=textoMsg(base,e,'');try{await navigator.clipboard.writeText(t);b.textContent='Mensagem copiada'}catch(_){toast('Não foi possível copiar.')}};
 ACT.delLanc=confirmaDel('lancamentos',n=>'Excluiu o lançamento '+n.descricao);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a]){e.preventDefault();const a=b.dataset.a;
   const abre=['novaRes','verRes','editRes','checkout','quarto','novoHosp','editHosp','novoQto','novoLanc','editLanc','editEq','aprovar'];
@@ -520,7 +587,7 @@ $('#lgPanel').addEventListener('submit',async e=>{e.preventDefault();const f=Obj
 });
 async function buscaTudo(c){let out=[],de=0;for(;;){let q=db.from(c).select('id,data');if(c==='atividades')q=q.order('atualizado',{ascending:false}).limit(300);else q=q.range(de,de+999);const{data,error}=await q;if(error||!data)break;out=out.concat(data);if(c==='atividades'||data.length<1000)break;de+=1000}return out}
 async function carrega(c){if(c==='equipe'){if(funcao!=='gerente')return;const{data}=await db.from('perfis').select('*');const o={};(data||[]).forEach(p=>o[p.id]=p);S.equipe=o;return}
-  if(c==='lancamentos'&&funcao!=='gerente')return;if(c==='atividades'&&funcao==='governanca')return;
+  if(c==='lancamentos'&&funcao!=='gerente')return;if((c==='atividades'||c==='envios')&&funcao==='governanca')return;
   const o={};(await buscaTudo(c)).forEach(r=>o[r.id]=r.data);S[c]=o}
 let ligado=false;
 async function carregarUsuario(){

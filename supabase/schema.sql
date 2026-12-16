@@ -107,3 +107,17 @@ select 'q' || n, jsonb_build_object('numero', n::text,
   'tipo', 'Casal', 'capacidade', 2, 'diaria', 180, 'status', 'livre', 'obs', '')
 from generate_series(1,36) n
 on conflict (id) do nothing;
+
+-- Lembretes: registro de mensagens enviadas aos hóspedes (romarias, aniversários, datas festivas)
+create table if not exists public.envios (
+  id text primary key,
+  data jsonb not null,
+  atualizado timestamptz not null default now(),
+  atualizado_por uuid default auth.uid()
+);
+alter table public.envios enable row level security;
+create policy envios_ver on public.envios for select to authenticated using (public.minha_funcao() in ('gerente','recepcao'));
+create policy envios_criar on public.envios for insert to authenticated with check (public.minha_funcao() in ('gerente','recepcao'));
+create policy envios_mudar on public.envios for update to authenticated using (public.minha_funcao() in ('gerente','recepcao')) with check (public.minha_funcao() in ('gerente','recepcao'));
+create policy envios_excluir on public.envios for delete to authenticated using (public.minha_funcao() in ('gerente','recepcao'));
+alter publication supabase_realtime add table public.envios;
