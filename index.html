@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hotel Nossa Senhora das Dores — Gestão</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#1b3f8b">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--acc:light-dark(#1b3f8b,#6f9de0);--manto:#1b3f8b;--ceu:#4a86c5;--bg:light-dark(#f2f5fa,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#eef3fa,#2c2c2e);--ink:light-dark(#0e1f3d,#f5f7fb);--muted:light-dark(#5f6f88,#98989f);--sep:light-dark(#dfe6f0,#38383a);--ok:light-dark(#1f8a4c,#30d158);--warn:light-dark(#a35d00,#ffb340);--bad:light-dark(#c4271c,#ff6961);--glass:light-dark(#ffffffc7,#1c1c1ec7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--ceu);outline-offset:2px;border-radius:8px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:32px 20px;background:var(--manto);color:#fff}
+.lg{width:min(400px,100%);text-align:center;display:grid;gap:14px;justify-items:center}
+.lg svg.logo{width:92px;height:92px}
+.lg h1{font:400 clamp(30px,6vw,38px)/1.08 Marcellus,Georgia,serif;letter-spacing:0}
+.lg .tag{font-size:13px;font-weight:600;letter-spacing:.3em;color:#a9c6ec}
+.lg p{margin:0;color:#d4e2f5;font-size:15px}
+.lg .panel{width:100%;background:#ffffff14;border:1px solid #ffffff26;border-radius:20px;padding:20px;display:grid;gap:12px;margin-top:10px}
+.btn{min-height:50px;border-radius:14px;font-weight:600;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.btn.w{background:#fff;color:var(--manto)}.btn.g{color:#fff;background:#ffffff1f}
+.lg input,.lg select{min-height:50px;border-radius:12px;border:0;padding:0 14px;background:#fff;color:#0e1f3d;width:100%}
+.av{width:38px;height:38px;border-radius:50%;background:var(--ceu);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.lg small{color:#a9c6ec;font-size:13px}
+</style>
+<section id="login">
+<div class="lg">
+<svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Símbolo do hotel: Nossa Senhora sob um arco"><path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#FFFFFF"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#4A86C5"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#1B3F8B"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#FFFFFF"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#FFFFFF"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="28.4" y="44" width="7.2" height="1.8" rx=".9" fill="#4A86C5"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/></svg>
+<span class="tag">HOTEL</span>
+<h1>Nossa Senhora das Dores</h1>
+<p>Sistema de gestão</p>
+<div class="panel" id="lgPanel"><p>Carregando…</p></div>
+</div>
+</section>
+
+<style>
+#app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;padding:20px 12px;border-right:1px solid var(--sep);background:var(--glass);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 10px 18px}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font:400 17px/1.1 Marcellus,Georgia,serif;letter-spacing:0}
+.brand small{display:block;font-size:11px;color:var(--muted);letter-spacing:.2em;font-weight:600}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.nav svg{color:var(--acc)}
+.nav[aria-current=page]{background:var(--acc);color:#fff}.nav[aria-current=page] svg{color:#fff}
+.nav .badge{margin-left:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:1px 7px}
+.navsec{font-size:12px;font-weight:600;color:var(--muted);padding:16px 12px 6px}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;border-radius:14px;background:var(--card)}
+.me .who{flex:1}.me b{display:block;font-size:14px}.me span{font-size:12px;color:var(--muted)}
+.me button{color:var(--acc);font-size:14px;font-weight:600;min-height:44px}
+main{padding:28px clamp(16px,4vw,44px) 120px;max-width:1180px;width:100%}
+#tabs{display:none}
+@media(max-width:900px){
+ #app{grid-template-columns:minmax(0,1fr)}aside{display:none}
+ main{padding:calc(14px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom))}
+ #tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--glass);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-top:1px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ #tabs a{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted);text-decoration:none;min-height:48px;justify-content:center}
+ #tabs a[aria-current=page]{color:var(--acc)}
+}
+</style>
+<div id="app" class="hide">
+<aside id="side"></aside>
+<main id="main"></main>
+<nav id="tabs"></nav>
+</div>
+
+<style>
+.head{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.head h1{font-size:clamp(30px,5vw,36px);font-weight:700;margin-right:auto;line-height:1.1}
+.head .sub{width:100%;color:var(--muted);font-size:15px;margin-top:-14px;order:-1;margin:0 0 2px}
+.pbtn{min-height:44px;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;padding:0 18px;display:inline-flex;align-items:center;gap:8px}
+.pbtn svg{width:18px;height:18px}
+.sbtn{min-height:44px;border-radius:12px;background:var(--card2);color:var(--acc);font-weight:600;padding:0 16px}
+.seg{display:inline-flex;background:var(--card2);border-radius:10px;padding:2px;gap:2px;max-width:100%;overflow-x:auto}
+.seg button{flex:none;min-height:36px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;white-space:nowrap;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002;font-weight:600}
+.search{display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:0 12px;min-height:44px;flex:1 1 240px}
+.search input{border:0;background:none;outline:0;flex:1;min-height:42px}
+.search svg{width:18px;height:18px;color:var(--muted)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));margin-bottom:22px}
+.kc{background:var(--card);border-radius:18px;padding:16px 18px;display:grid;gap:2px}
+.kc span{font-size:14px;color:var(--muted);font-weight:500}
+.kc b{font-size:clamp(28px,4vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.kc small{font-size:13px;color:var(--muted)}
+.kc>div{display:grid;gap:2px}.kc.hero{background:var(--manto);color:#fff}.kc.hero span,.kc.hero small{color:#c9dbf3}
+.cols{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:22px}
+.gh{font-size:13px;font-weight:600;color:var(--muted);text-transform:none;margin:0 4px 8px;display:flex;justify-content:space-between}
+.group{background:var(--card);border-radius:16px;overflow:hidden}
+.rowi{display:flex;align-items:center;gap:12px;padding:12px 16px;min-height:56px;width:100%;text-align:left;position:relative}
+.rowi+.rowi::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
+.rowi .t{flex:1}.rowi .t b{display:block;font-weight:600;font-size:15.5px}.rowi .t small{color:var(--muted);font-size:13.5px}
+.rowi .r{text-align:right;font-size:14px;color:var(--muted);white-space:nowrap}
+.rowi .chev{width:16px;height:16px;color:var(--muted)}
+.rowi .act{min-height:36px;border-radius:99px;background:var(--acc);color:#fff;font-size:14px;font-weight:600;padding:0 14px}
+.rowi .act.alt{background:var(--card2);color:var(--acc)}
+.empty{padding:18px 16px;color:var(--muted);font-size:15px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--card2);color:var(--acc)}
+.pill.ok{color:var(--ok)}.pill.warn{color:var(--warn)}.pill.bad{color:var(--bad)}
+.ini{width:40px;height:40px;border-radius:50%;background:var(--card2);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.floor{margin-bottom:18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.tile{background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;min-height:84px;display:flex;flex-direction:column;gap:2px;border:2px solid transparent}
+.tile b{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.tile small{font-size:12px;color:var(--muted);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.occ{background:var(--manto);color:#fff}.tile.occ small{color:#c9dbf3}
+.tile.res{border-color:var(--ceu)}
+.tile.limpeza{border-color:var(--warn)}.tile.limpeza small{color:var(--warn)}
+.tile.manutencao{border-color:var(--bad);border-style:dashed}.tile.manutencao small{color:var(--bad)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-6px 0 16px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+.cal{border-collapse:separate;border-spacing:3px;font-size:12px;table-layout:fixed}
+.cal th,.cal td{padding:0;text-align:center;width:40px;min-width:40px;max-width:40px;font-weight:500;color:var(--muted)}
+.cal th.q{position:sticky;left:0;background:var(--bg);text-align:left;width:52px;max-width:none;font-size:14px;color:var(--ink);font-weight:600;z-index:1}
+.cal td div{height:34px;border-radius:7px;background:var(--card)}
+.cal td div.r{background:var(--manto);color:#fff;font-weight:600;line-height:34px;overflow:hidden;white-space:nowrap;padding:0 4px;cursor:pointer;text-align:left}
+.cal td div.f{background:var(--ceu)}
+.cal .wk{color:var(--acc)}
+.cal td div:not(.r){cursor:pointer}
+.ring{--p:0;width:64px;height:64px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),#ffffff33 0);display:grid;place-items:center;flex:none}
+.ring::after{content:"";width:48px;height:48px;border-radius:50%;background:var(--manto)}
+.bars .bl{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 16px;font-size:14px}
+.bars .tr{height:10px;border-radius:5px;background:var(--card2);overflow:hidden}.bars .tr i{display:block;height:100%;border-radius:5px;background:var(--acc)}
+.bars .tr i.d{background:var(--bad)}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.note{font-size:13px;color:var(--muted);margin:14px 4px}
+</style>
+
+<style>
+#veil{position:fixed;inset:0;background:#0006;z-index:8;opacity:0;pointer-events:none;transition:opacity .25s}
+#veil.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;z-index:9;left:50%;top:50%;width:min(560px,94vw);max-height:88vh;transform:translate(-50%,-46%) scale(.98);opacity:0;pointer-events:none;background:var(--bg);border-radius:20px;display:flex;flex-direction:column;transition:.25s;overflow:hidden}
+#sheet.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+@media(max-width:600px){#sheet{left:0;right:0;top:auto;bottom:0;width:100%;max-height:92vh;border-radius:20px 20px 0 0;transform:translateY(30px)}#sheet.on{transform:none}}
+.sh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:12px 14px;border-bottom:1px solid var(--sep);background:var(--card)}
+.sh h3{font-size:17px;font-weight:600;text-align:center}
+.sh button{color:var(--acc);font-weight:500;min-height:44px;padding:0 6px;justify-self:start}
+.sh button.ok{font-weight:700;justify-self:end}
+.sb{overflow-y:auto;padding:18px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:18px}
+.fg{background:var(--card);border-radius:14px;overflow:hidden}
+.fg label{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:50px;position:relative;font-size:15.5px}
+.fg label+label::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
+.fg label>span{width:120px;flex:none;color:var(--ink)}
+.fg input,.fg select,.fg textarea{flex:1;border:0;background:none;outline:0;min-height:48px;text-align:right;color:var(--ink)}
+.fg select{text-align-last:right;cursor:pointer}
+.fg textarea{text-align:left;padding:12px 0;min-height:70px;resize:vertical}
+.fg label.ta{align-items:flex-start}.fg label.ta>span{padding-top:13px}
+.calc{background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
+.calc b{font-size:22px;display:block;letter-spacing:-.02em}
+.danger{min-height:50px;border-radius:14px;background:var(--card);color:var(--bad);font-weight:600;width:100%}
+.big{min-height:50px;border-radius:14px;background:var(--acc);color:#fff;font-weight:600;width:100%}
+.big.alt{background:var(--card);color:var(--acc)}
+.det{background:var(--card);border-radius:14px;padding:16px;display:grid;gap:4px}
+.det h2{font-size:22px}
+.det small{color:var(--muted)}
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--card);color:var(--ink);box-shadow:0 8px 30px #0003;padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="veil"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><button id="shC">Cancelar</button><h3 id="shT"></h3><button class="ok" id="shO">Salvar</button></div><form class="sb" id="shB" novalidate></form></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const C=['quartos','hospedes','reservas','lancamentos','atividades','equipe'];
+const SUPA_URL='https://wenznyaksdpaajbjoqhs.supabase.co',SUPA_KEY='sb_publishable_TzGSqaP1G_EdBOwN3z5I5A_1fT567gp';
+const S={};C.forEach(c=>S[c]={});
+let db=null,user=null,uidMe='',nomeMe='',funcao='',demoMode=false,route='inicio',busca='',fres='ativas',andar='todos',mDias=14,mesFin='',sheetOpen=false;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,(b||1)-1,c||1)};
+const addD=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const hoje=()=>ymd(new Date());
+const agora=()=>{const d=new Date();return ymd(d)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};
+const noites=(a,b)=>Math.max(0,Math.round((parse(b)-parse(a))/864e5));
+const br=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+const brl=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const iniciais=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase()||'?';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)};
+const arr=c=>Object.entries(S[c]).map(([id,v])=>({id,...v}));
+const numSort=(a,b)=>String(a.numero).localeCompare(String(b.numero),'pt',{numeric:true});
+const quartos=()=>arr('quartos').sort(numSort);
+const andarDe=q=>String(q.andar||String(q.numero)[0]);
+const hosp=id=>S.hospedes[id]||{nome:'Hóspede removido'};
+const qto=id=>S.quartos[id]||{numero:'?'};
+const total=r=>noites(r.entrada,r.saida)*(Number(r.diaria)||0);
+const ativa=r=>r.status==='confirmada'||r.status==='hospedado';
+const STR={confirmada:['Confirmada',''],hospedado:['Hospedado','ok'],finalizada:['Finalizada',''],cancelada:['Cancelada','bad']};
+const QST={livre:['Livre','ok'],limpeza:['Limpeza','warn'],manutencao:['Manutenção','bad']};
+const FUN={gerente:'Gerente',recepcao:'Recepção',governanca:'Governança'};
+
+const I=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const IC={
+ inicio:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ mapa:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M13 17h4"/>',
+ reservas:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ hospedes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.7 2.8 2.5 3 5.5"/>',
+ quartos:'<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
+ governanca:'<path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+ financeiro:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9v6M18 9v6"/>',
+ relatorios:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ equipe:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6.5 8-6.5s7.2 2.3 8 6.5"/>',
+ atividades:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ mais:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+ mais2:'<path d="M12 5v14M5 12h14"/>',busca:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',chev:'<path d="m9 6 6 6-6 6"/>'};
+const PAGES=[['inicio','Início'],['mapa','Mapa'],['reservas','Reservas'],['hospedes','Hóspedes'],['quartos','Quartos'],['governanca','Governança'],['financeiro','Financeiro'],['relatorios','Relatórios'],['equipe','Equipe'],['atividades','Atividades']];
+const PERM={gerente:PAGES.map(p=>p[0]),recepcao:['inicio','mapa','reservas','hospedes','quartos','governanca','atividades'],governanca:['governanca','quartos']};
+const pode=p=>(PERM[funcao]||[]).includes(p);
+
+/* ---------- dados ---------- */
+async function save(c,id,data,acao){const existia=id in S[c];S[c][id]=data;if(acao)log(acao);render();if(!db)return;const{error}=existia?await db.from(c).update({data,atualizado:new Date().toISOString(),atualizado_por:uidMe}).eq('id',id):await db.from(c).insert({id,data});if(error)toast('Não foi possível salvar: sem permissão para isso.')}
+async function del(c,id,acao){delete S[c][id];if(acao)log(acao);render();if(!db)return;const{error}=await db.from(c).delete().eq('id',id);if(error)toast('Não foi possível excluir.')}
+function log(t){const id=uid(),d={quando:agora(),por:uidMe,nome:nomeMe,texto:t};S.atividades[id]=d;if(db)db.from('atividades').insert({id,data:d}).then(()=>{})}
+async function salvaPerfil(id,campos,acao){S.equipe[id]={...S.equipe[id],...campos};if(acao)log(acao);render();const{error}=await db.from('perfis').update(campos).eq('id',id);if(error)toast('Não foi possível alterar o acesso.')}
+const hospedado=qid=>arr('reservas').find(r=>r.quartoId===qid&&r.status==='hospedado');
+const proxima=qid=>arr('reservas').filter(r=>r.quartoId===qid&&r.status==='confirmada'&&r.entrada>=hoje()).sort((a,b)=>a.entrada.localeCompare(b.entrada))[0];
+const noDia=(qid,d)=>arr('reservas').find(r=>r.quartoId===qid&&r.status!=='cancelada'&&r.entrada<=d&&r.saida>d);
+const conflito=(qid,e,s,ign)=>arr('reservas').some(r=>r.id!==ign&&r.quartoId===qid&&ativa(r)&&r.entrada<s&&r.saida>e);
+
+/* ---------- moldura ---------- */
+function frame(){
+  const allowed=PAGES.filter(p=>pode(p[0]));
+  const pend=arr('equipe').filter(e=>e.funcao==='pendente'&&e.ativo).length;
+  const link=([k,t])=>`<a class="nav" href="#${k}" ${k===route?'aria-current="page"':''}>${I(IC[k])}${t}${k==='equipe'&&pend?`<span class="badge">${pend}</span>`:''}</a>`;
+  const opera=allowed.filter(p=>['inicio','mapa','reservas','hospedes','quartos','governanca'].includes(p[0])),adm=allowed.filter(p=>!opera.includes(p));
+  $('#side').innerHTML=`<div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#1B3F8B"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#FFFFFF"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#FFFFFF"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#DCE9F7"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#DCE9F7"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="28.4" y="44" width="7.2" height="1.8" rx=".9" fill="#4A86C5"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/></svg><div><small>HOTEL</small><b>Nossa Senhora das Dores</b></div></div>
+  ${opera.map(link).join('')}${adm.length?`<div class="navsec">Administração</div>${adm.map(link).join('')}`:''}
+  <div class="me"><div class="av">${esc(iniciais(nomeMe))}</div><div class="who"><b>${esc(nomeMe||'Usuário')}</b><span>${esc(FUN[funcao]||'')}</span></div><button data-a="sair">Sair</button></div>`;
+  const tabs=allowed.slice(0,4).concat(allowed.length>4?[['mais','Mais']]:[]);
+  const maisAtivo=!tabs.slice(0,4).some(t=>t[0]===route);
+  $('#tabs').innerHTML=tabs.map(([k,t])=>`<a href="#${k}" ${(k===route||(k==='mais'&&maisAtivo))?'aria-current="page"':''}>${I(IC[k])}${t}</a>`).join('');
+}
+function render(){
+  if(sheetOpen||$('#app').classList.contains('hide'))return;
+  if(route!=='mais'&&!pode(route))route=(PERM[funcao]||['inicio'])[0];
+  const f=document.activeElement?.id,pos=document.activeElement?.selectionStart;
+  frame();$('#main').innerHTML=V[route]();
+  if(f==='busca'){const e=$('#busca');e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}
+}
+const head=(t,sub,btn='')=>`<div class="head">${sub?`<p class="sub">${sub}</p>`:''}<h1>${t}</h1>${btn}</div>`;
+const nova=`<button class="pbtn" data-a="novaRes">${I(IC.mais2)}Nova reserva</button>`;
+const seg=(id,opts,v)=>`<div class="seg" role="group">${opts.map(([k,t])=>`<button data-seg="${id}" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
+const srch=ph=>`<label class="search">${I(IC.busca)}<input id="busca" type="search" placeholder="${ph}" value="${esc(busca)}" aria-label="${ph}"></label>`;
+const andares=()=>[...new Set(quartos().map(andarDe))];
+const segAndar=()=>seg('andar',[['todos','Todos'],...andares().map(a=>[a,a+'º andar'])],andar);
+const filtraAndar=qs=>andar==='todos'?qs:qs.filter(q=>andarDe(q)===andar);
+const resRow=(r,btn)=>`<div class="rowi" role="button" tabindex="0" data-a="verRes" data-id="${r.id}"><div class="ini">${esc(qto(r.quartoId).numero)}</div><div class="t"><b>${esc(hosp(r.hospedeId).nome)}</b><small>${br(r.entrada)} – ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s) · ${brl(total(r))}</small></div>${btn||`<span class="pill ${STR[r.status][1]}">${STR[r.status][0]}</span>`}${I(IC.chev).replace('class="i"','class="i chev"')}</div>`;
+
+function tile(q){
+  const h=hospedado(q.id),p=!h&&proxima(q.id);
+  let cls=q.status,sub=QST[q.status]?.[0]||'';
+  if(h){cls='occ';sub=hosp(h.hospedeId).nome.split(' ')[0]+' · sai '+br(h.saida)}
+  else if(p&&p.entrada===hoje()&&q.status==='livre'){cls='res';sub='Chega hoje'}
+  return `<button class="tile ${cls}" data-a="quarto" data-id="${q.id}"><b>${esc(q.numero)}</b><small>${esc(q.tipo)}</small><small>${esc(sub)}</small></button>`;
+}
+function tilesPorAndar(qs){const g={};qs.forEach(q=>(g[andarDe(q)]=g[andarDe(q)]||[]).push(q));return Object.entries(g).map(([a,l])=>`<div class="floor"><p class="gh"><span>${a}º andar</span><span>${l.filter(q=>hospedado(q.id)).length}/${l.length} ocupados</span></p><div class="tiles">${l.map(tile).join('')}</div></div>`).join('')||'<div class="group"><p class="empty">Nenhum quarto cadastrado.</p></div>'}
+
+/* ---------- telas ---------- */
+const V={};
+V.inicio=()=>{
+  const d=hoje(),qs=quartos(),rs=arr('reservas'),oc=qs.filter(q=>hospedado(q.id)).length,tx=qs.length?Math.round(oc/qs.length*100):0;
+  const ch=rs.filter(r=>r.status==='confirmada'&&r.entrada<=d).sort((a,b)=>a.entrada.localeCompare(b.entrada));
+  const sa=rs.filter(r=>r.status==='hospedado'&&r.saida<=d);
+  const li=qs.filter(q=>q.status==='limpeza').length,ma=qs.filter(q=>q.status==='manutencao').length;
+  const livres=qs.filter(q=>!hospedado(q.id)&&q.status==='livre').length;
+  const h=new Date().getHours(),sau=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  return head(`${sau}, ${esc((nomeMe||'').split(' ')[0])}`,new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),nova)+
+  `<div class="grid"><div class="kc hero" style="grid-column:span 2;display:flex;align-items:center;gap:16px"><div class="ring" style="--p:${tx}"></div><div><span>Ocupação hoje</span><b>${tx}%</b><small>${oc} de ${qs.length} quartos</small></div></div>
+  <div class="kc"><span>Livres e prontos</span><b>${livres}</b><small>para vender hoje</small></div>
+  <div class="kc"><span>Chegadas</span><b>${ch.length}</b><small>aguardando check-in</small></div>
+  <div class="kc"><span>Saídas</span><b>${sa.length}</b><small>check-out hoje</small></div>
+  <div class="kc"><span>Governança</span><b>${li}</b><small>em limpeza${ma?` · ${ma} em manutenção`:''}</small></div></div>
+  <div class="cols"><div><p class="gh">Chegadas</p><div class="group">${ch.map(r=>resRow(r,`<button class="act" data-a="checkin" data-id="${r.id}">Check-in</button>`)).join('')||'<p class="empty">Nenhuma chegada pendente.</p>'}</div></div>
+  <div><p class="gh">Saídas</p><div class="group">${sa.map(r=>resRow(r,`<button class="act alt" data-a="checkout" data-id="${r.id}">Check-out</button>`)).join('')||'<p class="empty">Nenhuma saída hoje.</p>'}</div></div></div>
+  <div class="tools"><h2 style="font-size:22px;margin-right:auto">Quartos agora</h2>${segAndar()}</div>
+  <div class="legend"><span><i style="background:var(--manto)"></i>Ocupado</span><span><i style="border:2px solid var(--ceu)"></i>Chega hoje</span><span><i style="border:2px solid var(--warn)"></i>Limpeza</span><span><i style="border:2px dashed var(--bad)"></i>Manutenção</span></div>
+  ${tilesPorAndar(filtraAndar(qs))}`;
+};
+V.mapa=()=>{
+  const dias=[...Array(mDias)].map((_,i)=>addD(hoje(),i)),sem=['dom','seg','ter','qua','qui','sex','sáb'];
+  const rows=filtraAndar(quartos()).map(q=>`<tr><th class="q">${esc(q.numero)}</th>${dias.map((d,i)=>{const r=noDia(q.id,d);
+   if(!r)return `<td><div data-a="novaRes" data-q="${q.id}" data-d="${d}" aria-label="Reservar ${esc(q.numero)} em ${br(d)}"></div></td>`;
+   return `<td><div class="r ${r.status==='hospedado'||r.status==='finalizada'?'':'f'}" data-a="verRes" data-id="${r.id}" title="${esc(hosp(r.hospedeId).nome)}">${r.entrada===d||i===0?esc(hosp(r.hospedeId).nome.split(' ')[0]):''}</div></td>`}).join('')}</tr>`).join('');
+  return head('Mapa de ocupação','',nova)+`<div class="tools">${seg('dias',[['7','7 dias'],['14','14 dias'],['30','30 dias']],String(mDias))}${segAndar()}</div>
+  <div class="legend"><span><i style="background:var(--manto)"></i>Hospedado</span><span><i style="background:var(--ceu)"></i>Reservado</span><span><i style="background:var(--card);border:1px solid var(--sep)"></i>Livre: toque para reservar</span></div>
+  <div class="scroll"><table class="cal"><thead><tr><th class="q">Qto</th>${dias.map(d=>{const w=parse(d).getDay();return `<th class="${w===0||w===6?'wk':''}">${sem[w]}<br>${br(d)}</th>`}).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+};
+V.reservas=()=>{
+  const d=hoje();let rs=arr('reservas');
+  const F={ativas:ativa,hoje:r=>(r.status==='confirmada'&&r.entrada===d)||(r.status==='hospedado'&&r.saida===d),futuras:r=>r.status==='confirmada'&&r.entrada>d,hospedados:r=>r.status==='hospedado',finalizadas:r=>r.status==='finalizada',canceladas:r=>r.status==='cancelada'};
+  rs=rs.filter(F[fres]);const b=busca.toLowerCase();
+  if(b)rs=rs.filter(r=>hosp(r.hospedeId).nome.toLowerCase().includes(b)||String(qto(r.quartoId).numero).includes(b));
+  rs.sort((a,c)=>fres==='finalizadas'||fres==='canceladas'?c.entrada.localeCompare(a.entrada):a.entrada.localeCompare(c.entrada));
+  return head('Reservas','',nova)+`<div class="tools">${srch('Buscar hóspede ou quarto')}</div><div class="tools">${seg('fres',[['ativas','Ativas'],['hoje','Hoje'],['hospedados','Hospedados'],['futuras','Futuras'],['finalizadas','Finalizadas'],['canceladas','Canceladas']],fres)}</div>
+  <p class="gh"><span>${rs.length} reserva(s)</span></p><div class="group">${rs.slice(0,200).map(r=>resRow(r)).join('')||'<p class="empty">Nenhuma reserva aqui.</p>'}</div>`;
+};
+V.hospedes=()=>{
+  const b=busca.toLowerCase();let hs=arr('hospedes').sort((a,c)=>a.nome.localeCompare(c.nome,'pt'));
+  if(b)hs=hs.filter(h=>(h.nome+' '+(h.telefone||'')+' '+(h.cidade||'')+' '+(h.documento||'')).toLowerCase().includes(b));
+  const est=id=>arr('reservas').filter(r=>r.hospedeId===id&&r.status!=='cancelada').length;
+  return head('Hóspedes','',`<button class="pbtn" data-a="novoHosp">${I(IC.mais2)}Novo hóspede</button>`)+`<div class="tools">${srch('Nome, telefone, cidade ou documento')}</div>
+  <p class="gh"><span>${hs.length} cadastrado(s)</span></p><div class="group">${hs.slice(0,300).map(h=>`<div class="rowi" role="button" tabindex="0" data-a="editHosp" data-id="${h.id}"><div class="ini">${esc(iniciais(h.nome))}</div><div class="t"><b>${esc(h.nome)}</b><small>${esc([h.telefone,h.cidade].filter(Boolean).join(' · '))}</small></div><span class="r">${est(h.id)} estadia(s)</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`).join('')||'<p class="empty">Nenhum hóspede encontrado.</p>'}</div>`;
+};
+V.quartos=()=>{
+  const qs=filtraAndar(quartos());
+  return head('Quartos',`${quartos().length} quartos`,funcao==='gerente'?`<button class="pbtn" data-a="novoQto">${I(IC.mais2)}Novo quarto</button>`:'')+`<div class="tools">${segAndar()}</div>
+  <div class="group">${qs.map(q=>{const h=hospedado(q.id);return `<div class="rowi" role="button" tabindex="0" data-a="quarto" data-id="${q.id}"><div class="ini">${esc(q.numero)}</div><div class="t"><b>${esc(q.tipo)} · ${esc(q.capacidade)} pessoa(s)</b><small>${brl(q.diaria)} a diária${q.obs?' · '+esc(q.obs):''}</small></div>${h?'<span class="pill">Ocupado</span>':`<span class="pill ${QST[q.status][1]}">${QST[q.status][0]}</span>`}${I(IC.chev).replace('class="i"','class="i chev"')}</div>`}).join('')||'<p class="empty">Nenhum quarto.</p>'}</div>`;
+};
+V.governanca=()=>{
+  const qs=filtraAndar(quartos()),limp=qs.filter(q=>q.status==='limpeza'),man=qs.filter(q=>q.status==='manutencao');
+  const ocup=qs.filter(q=>hospedado(q.id)&&q.status==='livre');
+  const row=(q,btns)=>`<div class="rowi"><div class="ini">${esc(q.numero)}</div><div class="t"><b>Quarto ${esc(q.numero)}</b><small>${esc(q.tipo)}${q.obs?' · '+esc(q.obs):''}</small></div>${btns}</div>`;
+  return head('Governança',`${limp.length} para limpar · ${man.length} em manutenção`)+`<div class="tools">${segAndar()}</div>
+  <div class="cols"><div><p class="gh">Para limpar</p><div class="group">${limp.map(q=>row(q,`<button class="act" data-a="limpo" data-id="${q.id}">Limpo</button>`)).join('')||'<p class="empty">Tudo limpo.</p>'}</div></div>
+  <div><p class="gh">Em manutenção</p><div class="group">${man.map(q=>row(q,`<button class="act alt" data-a="limpo" data-id="${q.id}">Liberar</button>`)).join('')||'<p class="empty">Nenhum quarto em manutenção.</p>'}</div></div></div>
+  <p class="gh">Ocupados (arrumação diária)</p><div class="group">${ocup.map(q=>row(q,`<button class="act alt" data-a="manut" data-id="${q.id}">Manutenção</button>`)).join('')||'<p class="empty">Nenhum quarto ocupado.</p>'}</div>`;
+};
+V.financeiro=()=>{
+  const mes=mesFin||hoje().slice(0,7);
+  const ls=arr('lancamentos').filter(l=>String(l.data).startsWith(mes)).sort((a,b)=>b.data.localeCompare(a.data));
+  const rec=ls.filter(l=>l.tipo==='receita').reduce((s,l)=>s+Number(l.valor),0),des=ls.filter(l=>l.tipo==='despesa').reduce((s,l)=>s+Number(l.valor),0);
+  const cats={};ls.filter(l=>l.tipo==='despesa').forEach(l=>cats[l.categoria]=(cats[l.categoria]||0)+Number(l.valor));const mx=Math.max(1,...Object.values(cats));
+  const ar=arr('reservas').filter(ativa).reduce((s,r)=>s+Math.max(0,total(r)-(Number(r.pago)||0)),0);
+  return head('Financeiro','',`<button class="pbtn" data-a="novoLanc">${I(IC.mais2)}Lançamento</button>`)+`<div class="tools"><label class="search" style="flex:0 1 220px"><input id="mes" type="month" value="${mes}" aria-label="Mês"></label></div>
+  <div class="grid"><div class="kc"><span>Receitas</span><b class="pos">${brl(rec)}</b></div><div class="kc"><span>Despesas</span><b class="neg">${brl(des)}</b></div><div class="kc hero"><span>Saldo do mês</span><b>${brl(rec-des)}</b></div><div class="kc"><span>A receber</span><b>${brl(ar)}</b><small>de reservas ativas</small></div></div>
+  <div class="cols"><div><p class="gh">Lançamentos</p><div class="group">${ls.map(l=>`<div class="rowi" role="button" tabindex="0" data-a="editLanc" data-id="${l.id}"><div class="t"><b>${esc(l.descricao)}</b><small>${br(l.data)} · ${esc(l.categoria)}</small></div><span class="r ${l.tipo==='receita'?'pos':'neg'}" style="font-weight:600">${l.tipo==='receita'?'+':'−'} ${brl(l.valor)}</span></div>`).join('')||'<p class="empty">Sem lançamentos neste mês.</p>'}</div></div>
+  <div><p class="gh">Despesas por categoria</p><div class="group bars">${Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="bl"><span>${esc(c)}</span><span class="tr"><i class="d" style="width:${v/mx*100}%"></i></span><b>${brl(v)}</b></div>`).join('')||'<p class="empty">Sem despesas.</p>'}</div></div></div>`;
+};
+V.relatorios=()=>{
+  const qs=quartos().length||1,rs=arr('reservas').filter(r=>r.status!=='cancelada');
+  const d0=addD(hoje(),-29);let noitesV=0,receitaH=0;const cid={};
+  for(let i=0;i<30;i++){const d=addD(d0,i);rs.forEach(r=>{if(r.entrada<=d&&r.saida>d){noitesV++;receitaH+=Number(r.diaria)||0}})}
+  rs.forEach(r=>{const c=(hosp(r.hospedeId).cidade||'Não informada').trim();cid[c]=(cid[c]||0)+1});
+  const occ=Math.round(noitesV/(qs*30)*100),adr=noitesV?receitaH/noitesV:0,revpar=receitaH/(qs*30);
+  const meses=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return ymd(d).slice(0,7)});
+  const fm=meses.map(m=>{const l=arr('lancamentos').filter(x=>String(x.data).startsWith(m));return[m,l.filter(x=>x.tipo==='receita').reduce((s,x)=>s+Number(x.valor),0),l.filter(x=>x.tipo==='despesa').reduce((s,x)=>s+Number(x.valor),0)]});
+  const mx=Math.max(1,...fm.flatMap(x=>[x[1],x[2]])),nm=m=>parse(m+'-01').toLocaleDateString('pt-BR',{month:'short'}).replace('.','');
+  const top=Object.entries(cid).sort((a,b)=>b[1]-a[1]).slice(0,6),mc=Math.max(1,...top.map(t=>t[1]));
+  return head(`${occ}% de ocupação em 30 dias`,'Relatórios')+`<div class="grid"><div class="kc hero"><span>Ocupação (30 dias)</span><b>${occ}%</b><small>${noitesV} diárias vendidas</small></div><div class="kc"><span>Diária média</span><b>${brl(adr)}</b></div><div class="kc"><span>Receita por quarto disponível</span><b>${brl(revpar)}</b><small>por noite</small></div></div>
+  <div class="cols"><div><p class="gh">Receitas e despesas · 6 meses</p><div class="group bars">${fm.map(([m,r,d])=>`<div class="bl"><span>${nm(m)}</span><span style="display:grid;gap:4px"><span class="tr"><i style="width:${r/mx*100}%"></i></span><span class="tr"><i class="d" style="width:${d/mx*100}%"></i></span></span><span style="text-align:right"><span class="pos">${brl(r)}</span><br><span class="neg">${brl(d)}</span></span></div>`).join('')}</div></div>
+  <div><p class="gh">De onde vêm os hóspedes</p><div class="group bars">${top.map(([c,n])=>`<div class="bl"><span>${esc(c)}</span><span class="tr"><i style="width:${n/mc*100}%"></i></span><b>${n}</b></div>`).join('')||'<p class="empty">Sem dados ainda.</p>'}</div></div></div>`;
+};
+V.equipe=()=>{
+  const todos=arr('equipe'),sol=todos.filter(e=>e.funcao==='pendente'&&e.ativo),eq=todos.filter(e=>e.funcao!=='pendente'||!e.ativo).sort((a,b)=>String(a.nome).localeCompare(String(b.nome),'pt'));
+  return head('Equipe','Quem pode usar o sistema')+(sol.length?`<p class="gh">Pedidos de acesso</p><div class="group" style="margin-bottom:22px">${sol.map(s=>`<div class="rowi"><div class="ini">${esc(iniciais(s.nome))}</div><div class="t"><b>${esc(s.nome||'Sem nome')}</b><small>Pediu acesso como ${esc(FUN[s.funcao_pedida]||'Recepção')} · ${br(String(s.criado).slice(0,10))}</small></div><button class="act" data-a="aprovar" data-id="${s.id}">Aprovar</button><button class="act alt" data-a="recusar" data-id="${s.id}">Recusar</button></div>`).join('')}</div>`:'')+
+  `<p class="gh">Membros</p><div class="group">${eq.map(e=>`<div class="rowi" role="button" tabindex="0" data-a="editEq" data-id="${e.id}"><div class="ini">${esc(iniciais(e.nome))}</div><div class="t"><b>${esc(e.nome||'Sem nome')}${e.id===uidMe?' (você)':''}</b><small>${e.ativo?'Ativo':'Acesso suspenso'}</small></div><span class="pill ${e.ativo?'':'bad'}">${esc(FUN[e.funcao]||'Sem função')}</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`).join('')||'<p class="empty">Ninguém ainda.</p>'}</div>
+  <p class="note">Para um funcionário entrar: envie o endereço do sistema. Ele cria a conta com e-mail e senha, e o pedido aparece aqui para você aprovar e escolher a função.</p>`;
+};
+V.atividades=()=>{
+  const at=arr('atividades').sort((a,b)=>b.quando.localeCompare(a.quando)).slice(0,150);
+  return head('Atividades','Últimas ações da equipe')+`<div class="group">${at.map(a=>`<div class="rowi"><div class="ini">${esc(iniciais(a.nome))}</div><div class="t"><b>${esc(a.texto)}</b><small>${esc(a.nome||'Equipe')} · ${br(a.quando.slice(0,10))} às ${a.quando.slice(11,16)}</small></div></div>`).join('')||'<p class="empty">Nada registrado ainda.</p>'}</div>`;
+};
+V.mais=()=>head('Mais')+`<div class="group">${PAGES.filter(p=>pode(p[0])).slice(4).map(([k,t])=>`<a class="rowi" href="#${k}" style="color:inherit;text-decoration:none"><span style="color:var(--acc)">${I(IC[k])}</span><div class="t"><b>${t}</b></div>${I(IC.chev).replace('class="i"','class="i chev"')}</a>`).join('')}</div>
+<div class="group" style="margin-top:22px"><div class="rowi"><div class="av">${esc(iniciais(nomeMe))}</div><div class="t"><b>${esc(nomeMe)}</b><small>${esc(FUN[funcao])}</small></div><button class="act alt" data-a="sair">Sair</button></div></div>`;
+
+/* ---------- folhas ---------- */
+let onOk=null;
+function sheet(t,body,ok,okLabel='Salvar'){
+  $('#shT').textContent=t;$('#shB').innerHTML=body;onOk=ok;$('#shO').textContent=okLabel;$('#shO').classList.toggle('hide',!ok);
+  sheetOpen=true;$('#veil').classList.add('on');$('#sheet').classList.add('on');setTimeout(()=>($('#shB').querySelector('input:not([type=hidden]),select')||$('#shC')).focus(),60);
+}
+function fechar(){sheetOpen=false;$('#veil').classList.remove('on');$('#sheet').classList.remove('on');render()}
+$('#shC').onclick=fechar;$('#veil').onclick=fechar;
+$('#shO').onclick=()=>$('#shB').requestSubmit();
+$('#shB').onsubmit=e=>{e.preventDefault();if(!onOk)return;const err=onOk(Object.fromEntries(new FormData($('#shB'))));if(err){toast(err);return}fechar()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetOpen)fechar();if((e.key==='Enter'||e.key===' ')&&e.target.matches('.rowi[role=button]')){e.preventDefault();e.target.click()}});
+const F=(n,l,v='',t='text',x='')=>`<label><span>${l}</span><input name="${n}" type="${t}" value="${esc(v)}" ${x}></label>`;
+const Sl=(n,l,o,v)=>`<label><span>${l}</span><select name="${n}">${o.map(([k,t])=>`<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+const T=(n,l,v)=>`<label class="ta"><span>${l}</span><textarea name="${n}">${esc(v)}</textarea></label>`;
+const btnDel=(a,id,t='Excluir')=>`<button type="button" class="danger" data-a="${a}" data-id="${id}">${t}</button>`;
+
+function verRes(id){
+  const r=S.reservas[id],h=hosp(r.hospedeId),q=qto(r.quartoId),t=total(r),falta=t-(Number(r.pago)||0);
+  sheet('Reserva',`<div class="det"><small>Quarto ${esc(q.numero)} · ${esc(q.tipo)}</small><h2>${esc(h.nome)}</h2><small>${esc([h.telefone,h.cidade].filter(Boolean).join(' · '))}</small><span class="pill ${STR[r.status][1]}" style="justify-self:start;margin-top:6px">${STR[r.status][0]}</span></div>
+  <div class="calc">${br(r.entrada)} a ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s) · ${r.hospedes||1} pessoa(s)<b>${brl(t)}</b>${falta>0?`A receber ${brl(falta)}`:'Pago'}${r.obs?`<br><small style="color:var(--muted)">${esc(r.obs)}</small>`:''}</div>
+  ${r.status==='confirmada'?`<button type="button" class="big" data-a="checkin" data-id="${id}">Fazer check-in</button>`:''}${r.status==='hospedado'?`<button type="button" class="big" data-a="checkout" data-id="${id}">Fazer check-out</button>`:''}
+  ${r.status!=='finalizada'?`<button type="button" class="big alt" data-a="editRes" data-id="${id}">Editar reserva</button>`:''}
+  ${r.status==='confirmada'?btnDel('cancelar',id,'Cancelar reserva'):''}`,null);
+}
+function formRes(id,pre={}){
+  const r=id?S.reservas[id]:{hospedeId:pre.h||'',quartoId:pre.q||'',entrada:pre.d||hoje(),saida:addD(pre.d||hoje(),1),hospedes:1,status:'confirmada',pago:0,obs:''};
+  const hs=arr('hospedes').sort((a,c)=>a.nome.localeCompare(c.nome,'pt'));
+  const q0=r.quartoId||quartos().find(q=>!hospedado(q.id)&&q.status==='livre')?.id||quartos()[0]?.id;
+  sheet(id?'Editar reserva':'Nova reserva',`<div class="fg">${Sl('hospedeId','Hóspede',[['__novo','+ Novo hóspede'],...hs.map(h=>[h.id,h.nome])],r.hospedeId||(hs[0]?'':'__novo'))}<div id="novoH" class="hide">${F('nnome','Nome')}${F('ntel','Telefone','','tel')}${F('ncid','Cidade/UF')}</div></div>
+  <div class="fg">${Sl('quartoId','Quarto',quartos().map(q=>[q.id,`${q.numero} · ${q.tipo}`]),q0)}${F('entrada','Entrada',r.entrada,'date')}${F('saida','Saída',r.saida,'date')}${F('hospedes','Pessoas',r.hospedes,'number','min="1" inputmode="numeric"')}</div>
+  <div class="fg">${F('diaria','Diária (R$)',r.diaria??qto(q0).diaria,'number','step="0.01" min="0" inputmode="decimal"')}${F('pago','Já pago (R$)',r.pago||0,'number','step="0.01" min="0" inputmode="decimal"')}</div>
+  <div class="fg">${T('obs','Observações',r.obs)}</div><div class="calc" id="calc"></div>`,
+  d=>{if(!d.entrada||!d.saida||d.saida<=d.entrada)return'A saída precisa ser depois da entrada.';
+    if(conflito(d.quartoId,d.entrada,d.saida,id))return'Esse quarto já está reservado nesse período.';
+    let hid=d.hospedeId;
+    if(hid==='__novo'||!hid){if(!d.nnome?.trim())return'Informe o nome do hóspede.';hid=uid();save('hospedes',hid,{nome:d.nnome.trim(),telefone:d.ntel||'',cidade:d.ncid||'',email:'',documento:'',nascimento:'',obs:'',criado:hoje()},'Cadastrou o hóspede '+d.nnome.trim())}
+    const nid=id||uid();
+    save('reservas',nid,{...r,hospedeId:hid,quartoId:d.quartoId,entrada:d.entrada,saida:d.saida,hospedes:Number(d.hospedes)||1,diaria:Number(d.diaria)||0,pago:Number(d.pago)||0,obs:d.obs||'',criado:r.criado||hoje(),criadoPor:r.criadoPor||uidMe},
+      `${id?'Alterou':'Criou'} reserva de ${hosp(hid).nome||d.nnome} no quarto ${qto(d.quartoId).numero} (${br(d.entrada)} a ${br(d.saida)})`);
+    toast(id?'Reserva atualizada':'Reserva criada')});
+  const fm=$('#shB'),upd=()=>{const f=Object.fromEntries(new FormData(fm));$('#novoH').classList.toggle('hide',f.hospedeId!=='__novo');const n=noites(f.entrada,f.saida),t=n*(Number(f.diaria)||0);
+    const c=f.entrada&&f.saida&&conflito(f.quartoId,f.entrada,f.saida,id);$('#calc').innerHTML=`${n} noite(s)<b>${brl(t)}</b>${c?'<span class="neg">Quarto já reservado nesse período</span>':`A receber ${brl(t-(Number(f.pago)||0))}`}`};
+  fm.quartoId.onchange=()=>{fm.diaria.value=qto(fm.quartoId.value).diaria;upd()};fm.oninput=upd;upd();
+}
+function formHosp(id){
+  const h=id?S.hospedes[id]:{nome:'',telefone:'',email:'',documento:'',cidade:'',nascimento:'',obs:''};
+  const hist=id?arr('reservas').filter(r=>r.hospedeId===id).sort((a,b)=>b.entrada.localeCompare(a.entrada)):[];
+  sheet(id?'Hóspede':'Novo hóspede',`<div class="fg">${F('nome','Nome',h.nome,'text','required autocomplete="off"')}${F('telefone','Telefone',h.telefone,'tel')}${F('email','E-mail',h.email,'email')}</div>
+  <div class="fg">${F('documento','RG ou CPF',h.documento)}${F('nascimento','Nascimento',h.nascimento,'date')}${F('cidade','Cidade/UF',h.cidade)}</div><div class="fg">${T('obs','Observações',h.obs)}</div>
+  ${hist.length?`<div><p class="gh">Histórico</p><div class="group">${hist.map(r=>`<div class="rowi"><div class="ini">${esc(qto(r.quartoId).numero)}</div><div class="t"><b>${br(r.entrada)} a ${br(r.saida)}</b><small>${brl(total(r))}</small></div><span class="pill ${STR[r.status][1]}">${STR[r.status][0]}</span></div>`).join('')}</div></div>`:''}
+  ${id&&funcao==='gerente'?btnDel('delHosp',id):''}`,
+  d=>{if(!d.nome.trim())return'Informe o nome.';save('hospedes',id||uid(),{...h,...d,nome:d.nome.trim(),criado:h.criado||hoje()},`${id?'Atualizou':'Cadastrou'} o hóspede ${d.nome.trim()}`);toast('Hóspede salvo')});
+}
+function formQto(id){
+  const q=id?S.quartos[id]:{numero:'',andar:'',tipo:'Casal',capacidade:2,diaria:180,status:'livre',obs:''},g=funcao==='gerente';
+  const h=id&&hospedado(id),p=id&&proxima(id);
+  sheet(id?'Quarto '+q.numero:'Novo quarto',`${h?`<div class="det"><small>Hospedado agora</small><h2>${esc(hosp(h.hospedeId).nome)}</h2><small>até ${br(h.saida)}</small></div><button type="button" class="big alt" data-a="verRes" data-id="${h.id}">Ver hospedagem</button>`:''}
+  ${!h&&p?`<div class="calc">Próxima chegada: ${esc(hosp(p.hospedeId).nome)} em ${br(p.entrada)}</div>`:''}
+  ${g?`<div class="fg">${F('numero','Número',q.numero,'text','required')}${F('andar','Andar',q.andar||andarDe(q),'number','min="0"')}${Sl('tipo','Tipo',['Solteiro','Casal','Duplo','Triplo','Família','Suíte'].map(t=>[t,t]),q.tipo)}${F('capacidade','Capacidade',q.capacidade,'number','min="1"')}${F('diaria','Diária (R$)',q.diaria,'number','step="0.01" min="0"')}</div>`:''}
+  <div class="fg">${Sl('status','Situação',Object.entries(QST).map(([k,v])=>[k,v[0]]),q.status)}${T('obs','Observações',q.obs)}</div>
+  ${!h&&id?`<button type="button" class="big alt" data-a="novaRes" data-q="${id}">Reservar este quarto</button>`:''}${id&&g?btnDel('delQto',id):''}`,
+  d=>{if(g&&!String(d.numero).trim())return'Informe o número.';const n={...q,...d};if(g){n.capacidade=Number(d.capacidade)||1;n.diaria=Number(d.diaria)||0}
+    save('quartos',id||'q'+(n.numero||uid()).replace(/\W/g,''),n,`${id?'Atualizou':'Criou'} o quarto ${n.numero}${d.status!==q.status?` (${QST[d.status][0]})`:''}`);toast('Quarto salvo')});
+}
+const CATS={receita:['Hospedagem','Frigobar','Lavanderia','Eventos','Outros'],despesa:['Folha de pagamento','Energia','Água','Internet','Limpeza','Manutenção','Alimentação','Impostos','Fornecedores','Outros']};
+function formLanc(id){
+  const l=id?S.lancamentos[id]:{data:hoje(),tipo:'despesa',categoria:'Outros',descricao:'',valor:''};
+  sheet(id?'Lançamento':'Novo lançamento',`<div class="fg">${Sl('tipo','Tipo',[['receita','Receita'],['despesa','Despesa']],l.tipo)}${F('data','Data',l.data,'date')}<label><span>Categoria</span><select name="categoria" id="fcat"></select></label>${F('valor','Valor (R$)',l.valor,'number','step="0.01" min="0" inputmode="decimal"')}${F('descricao','Descrição',l.descricao)}</div>${id?btnDel('delLanc',id):''}`,
+  d=>{if(!(Number(d.valor)>0))return'Informe o valor.';if(!d.descricao.trim())return'Informe a descrição.';save('lancamentos',id||uid(),{...l,...d,valor:Number(d.valor)},`${id?'Alterou':'Lançou'} ${d.tipo} de ${brl(d.valor)}: ${d.descricao}`);toast('Lançamento salvo')});
+  const fm=$('#shB'),fill=()=>{$('#fcat').innerHTML=CATS[fm.tipo.value].map(c=>`<option ${c===l.categoria?'selected':''}>${c}</option>`).join('')};fm.tipo.onchange=fill;fill();
+}
+function checkin(id){
+  const r=S.reservas[id],q=qto(r.quartoId);
+  if(hospedado(r.quartoId))return toast('O quarto '+q.numero+' ainda está ocupado.');
+  if(q.status==='manutencao')return toast('O quarto '+q.numero+' está em manutenção.');
+  save('reservas',id,{...r,status:'hospedado',checkin:agora()},`Check-in de ${hosp(r.hospedeId).nome} no quarto ${q.numero}`);
+  toast(q.status==='limpeza'?'Check-in feito. Atenção: quarto ainda em limpeza.':'Check-in feito: quarto '+q.numero);if(sheetOpen)fechar();
+}
+function checkout(id){
+  const r=S.reservas[id],t=total(r),falta=Math.max(0,t-(Number(r.pago)||0));
+  sheet('Check-out',`<div class="det"><small>Quarto ${esc(qto(r.quartoId).numero)}</small><h2>${esc(hosp(r.hospedeId).nome)}</h2><small>${br(r.entrada)} a ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s)</small></div>
+  <div class="fg">${F('extras','Consumo extra (R$)',0,'number','step="0.01" min="0" inputmode="decimal"')}${Sl('forma','Pagamento',['Pix','Dinheiro','Cartão de débito','Cartão de crédito'].map(x=>[x,x]),'Pix')}</div><div class="calc" id="calc"></div>`,
+  d=>{const ex=Number(d.extras)||0,rec=falta+ex,n=hosp(r.hospedeId).nome,qn=qto(r.quartoId).numero;
+    if(rec>0)save('lancamentos',uid(),{data:hoje(),tipo:'receita',categoria:'Hospedagem',descricao:`${n} · quarto ${qn} (${d.forma})`,valor:rec,reservaId:id});
+    save('reservas',id,{...r,status:'finalizada',pago:t+ex,checkout:agora()});
+    save('quartos',r.quartoId,{...S.quartos[r.quartoId],status:'limpeza'},`Check-out de ${n} no quarto ${qn}${rec>0?` · recebeu ${brl(rec)}`:''}`);
+    toast('Check-out concluído. Quarto enviado para limpeza.')},'Concluir');
+  const fm=$('#shB'),upd=()=>{$('#calc').innerHTML=`Total da hospedagem ${brl(t)} · já pago ${brl(r.pago)}<b>Receber agora ${brl(falta+(Number(fm.extras.value)||0))}</b>`};fm.oninput=upd;upd();
+}
+function editEq(id){
+  const e=S.equipe[id];if(id===uidMe)return toast('Você não pode alterar o próprio acesso.');
+  sheet(e.nome||'Membro',`<div class="fg">${F('nome','Nome',e.nome)}${Sl('funcao','Função',Object.entries(FUN),e.funcao==='pendente'?'recepcao':e.funcao)}${Sl('ativo','Acesso',[['1','Ativo'],['0','Suspenso']],e.ativo?'1':'0')}</div>`,
+  d=>{salvaPerfil(id,{nome:d.nome.trim()||e.nome,funcao:d.funcao,ativo:d.ativo==='1'},`Atualizou o acesso de ${d.nome}`);toast('Equipe atualizada')});
+}
+function aprovar(id){
+  const s=S.equipe[id];
+  sheet('Aprovar acesso',`<div class="det"><h2>${esc(s.nome||'Sem nome')}</h2><small>Pediu acesso como ${esc(FUN[s.funcao_pedida]||'Recepção')}</small></div><div class="fg">${Sl('funcao','Função',Object.entries(FUN),s.funcao_pedida||'recepcao')}</div>`,
+  d=>{salvaPerfil(id,{funcao:d.funcao,ativo:true},`Aprovou ${s.nome} como ${FUN[d.funcao]}`);toast((s.nome||'Funcionário')+' agora faz parte da equipe')},'Aprovar');
+}
+
+const ACT={novaRes:b=>formRes(null,{q:b.dataset.q,d:b.dataset.d}),verRes:b=>verRes(b.dataset.id),editRes:b=>formRes(b.dataset.id),checkin:b=>checkin(b.dataset.id),checkout:b=>checkout(b.dataset.id),
+ cancelar:b=>{if(b.dataset.ok){const r=S.reservas[b.dataset.id];save('reservas',b.dataset.id,{...r,status:'cancelada'},`Cancelou reserva de ${hosp(r.hospedeId).nome}`);toast('Reserva cancelada');fechar()}else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar'}},
+ limpo:b=>{const q=S.quartos[b.dataset.id];save('quartos',b.dataset.id,{...q,status:'livre'},`Liberou o quarto ${q.numero}`);toast('Quarto '+q.numero+' liberado')},
+ manut:b=>{const q=S.quartos[b.dataset.id];save('quartos',b.dataset.id,{...q,status:'manutencao'},`Colocou o quarto ${q.numero} em manutenção`)},
+ quarto:b=>formQto(b.dataset.id),novoHosp:()=>formHosp(null),editHosp:b=>formHosp(b.dataset.id),novoQto:()=>formQto(null),novoLanc:()=>formLanc(null),editLanc:b=>formLanc(b.dataset.id),
+ editEq:b=>editEq(b.dataset.id),aprovar:b=>aprovar(b.dataset.id),recusar:b=>{const s=S.equipe[b.dataset.id];salvaPerfil(b.dataset.id,{ativo:false},`Recusou o acesso de ${s.nome}`)},
+ sair:async()=>{if(sheetOpen)fechar();await db.auth.signOut();location.reload()}};
+const confirmaDel=(c,t)=>b=>{if(b.dataset.ok){const n=S[c][b.dataset.id];del(c,b.dataset.id,t(n));fechar();toast('Excluído')}else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar'}};
+ACT.delHosp=b=>{if(arr('reservas').some(r=>r.hospedeId===b.dataset.id&&ativa(r)))return toast('Esse hóspede tem reserva ativa.');confirmaDel('hospedes',n=>'Excluiu o hóspede '+n.nome)(b)};
+ACT.delQto=b=>{if(arr('reservas').some(r=>r.quartoId===b.dataset.id&&ativa(r)))return toast('Esse quarto tem reserva ativa.');confirmaDel('quartos',n=>'Excluiu o quarto '+n.numero)(b)};
+ACT.delLanc=confirmaDel('lancamentos',n=>'Excluiu o lançamento '+n.descricao);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a]){e.preventDefault();const a=b.dataset.a;
+  const abre=['novaRes','verRes','editRes','checkout','quarto','novoHosp','editHosp','novoQto','novoLanc','editLanc','editEq','aprovar'];
+  if(sheetOpen&&abre.includes(a)){sheetOpen=false;$('#veil').classList.remove('on');$('#sheet').classList.remove('on');setTimeout(()=>ACT[a](b),200);return}
+  ACT[a](b);return}
+  const s=e.target.closest('[data-seg]');if(s){const v=s.dataset.v;({fres:()=>fres=v,andar:()=>andar=v,dias:()=>mDias=Number(v)})[s.dataset.seg]();render()}});
+document.addEventListener('input',e=>{if(e.target.id==='busca'){busca=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='mes'){mesFin=e.target.value;render()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);route=V[h]?h:'inicio';busca='';if(sheetOpen)fechar();render();scrollTo(0,0)});
+
+/* ---------- acesso ---------- */
+function painel(h){$('#lgPanel').innerHTML=h}
+let modo='entrar';
+function telaLogin(msg=''){
+  const m=msg?`<p style="color:#ffd7d3">${esc(msg)}</p>`:'';
+  if(modo==='entrar')return painel(`<form id="fLogin" style="display:grid;gap:12px">${m}<input name="email" type="email" placeholder="E-mail" autocomplete="username" required><input name="senha" type="password" placeholder="Senha" autocomplete="current-password" required><button class="btn w">Entrar</button></form><button class="btn g" data-m="criar">Criar conta</button><button class="btn g" data-m="esqueci" style="min-height:40px;background:none;font-weight:500">Esqueci minha senha</button>`);
+  if(modo==='criar')return painel(`<form id="fCriar" style="display:grid;gap:12px">${m}<input name="nome" placeholder="Nome completo" autocomplete="name" required><input name="email" type="email" placeholder="E-mail" autocomplete="username" required><input name="senha" type="password" placeholder="Senha (mínimo 8 caracteres)" autocomplete="new-password" minlength="8" required><select name="funcao"><option value="recepcao">Trabalho na recepção</option><option value="governanca">Trabalho na governança</option><option value="gerente">Sou da gerência</option></select><button class="btn w">Criar conta</button></form><button class="btn g" data-m="entrar">Já tenho conta</button>`);
+  if(modo==='esqueci')return painel(`<form id="fEsq" style="display:grid;gap:12px">${m}<p>Enviaremos um link para você criar uma nova senha.</p><input name="email" type="email" placeholder="E-mail" required><button class="btn w">Enviar link</button></form><button class="btn g" data-m="entrar">Voltar</button>`);
+  if(modo==='novasenha')return painel(`<form id="fNova" style="display:grid;gap:12px">${m}<p>Crie sua nova senha.</p><input name="senha" type="password" placeholder="Nova senha (mínimo 8 caracteres)" minlength="8" autocomplete="new-password" required><button class="btn w">Salvar senha</button></form>`);
+  if(modo==='pendente')return painel(`<p><b>Conta criada.</b></p><p>Agora a gerência precisa aprovar seu acesso. Depois disso, é só entrar de novo.</p><button class="btn g" id="bRe">Verificar de novo</button><button class="btn g" data-a="sair">Sair</button>`);
+  if(modo==='suspenso')return painel(`<p>Seu acesso está suspenso. Fale com a gerência do hotel.</p><button class="btn g" data-a="sair">Sair</button>`);
+  if(modo==='confirmar')return painel(`<p><b>Quase lá.</b></p><p>Enviamos um e-mail de confirmação. Abra o link que chegou e depois entre com seu e-mail e senha.</p><button class="btn g" data-m="entrar">Entrar</button>`);
+}
+$('#lgPanel').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(m){modo=m.dataset.m;telaLogin()}if(e.target.id==='bRe')location.reload()});
+$('#lgPanel').addEventListener('submit',async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),bt=e.target.querySelector('button');bt.disabled=true;bt.textContent='Aguarde…';
+  try{
+    if(e.target.id==='fLogin'){const{error}=await db.auth.signInWithPassword({email:f.email,password:f.senha});if(error)throw new Error(/confirm/i.test(error.message)?'Confirme seu e-mail antes de entrar (veja sua caixa de entrada).':'E-mail ou senha incorretos.');return carregarUsuario()}
+    if(e.target.id==='fCriar'){const{data,error}=await db.auth.signUp({email:f.email,password:f.senha,options:{data:{nome:f.nome.trim(),funcao:f.funcao},emailRedirectTo:location.origin}});if(error)throw new Error(/registered/i.test(error.message)?'Esse e-mail já tem conta.':/password/i.test(error.message)?'Senha fraca: use pelo menos 8 caracteres.':'Não foi possível criar a conta.');if(!data.session){modo='confirmar';return telaLogin()}return carregarUsuario()}
+    if(e.target.id==='fEsq'){await db.auth.resetPasswordForEmail(f.email,{redirectTo:location.origin});modo='entrar';return telaLogin('Se o e-mail tiver conta, o link chega em instantes.')}
+    if(e.target.id==='fNova'){const{error}=await db.auth.updateUser({password:f.senha});if(error)throw new Error('Não foi possível trocar a senha.');toast('Senha alterada');return carregarUsuario()}
+  }catch(err){telaLogin(err.message)}
+});
+async function buscaTudo(c){let out=[],de=0;for(;;){let q=db.from(c).select('id,data');if(c==='atividades')q=q.order('atualizado',{ascending:false}).limit(300);else q=q.range(de,de+999);const{data,error}=await q;if(error||!data)break;out=out.concat(data);if(c==='atividades'||data.length<1000)break;de+=1000}return out}
+async function carrega(c){if(c==='equipe'){if(funcao!=='gerente')return;const{data}=await db.from('perfis').select('*');const o={};(data||[]).forEach(p=>o[p.id]=p);S.equipe=o;return}
+  if(c==='lancamentos'&&funcao!=='gerente')return;if(c==='atividades'&&funcao==='governanca')return;
+  const o={};(await buscaTudo(c)).forEach(r=>o[r.id]=r.data);S[c]=o}
+let ligado=false;
+async function carregarUsuario(){
+  const{data:{session}}=await db.auth.getSession();if(!session){modo='entrar';return telaLogin()}
+  uidMe=session.user.id;
+  const{data:p}=await db.from('perfis').select('*').eq('id',uidMe).maybeSingle();
+  if(!p){modo='pendente';return telaLogin()}
+  nomeMe=p.nome||session.user.email;
+  if(!p.ativo){modo='suspenso';return telaLogin()}
+  if(p.funcao==='pendente'){modo='pendente';return telaLogin()}
+  funcao=p.funcao;painel('<p>Carregando…</p>');
+  await Promise.all(C.map(carrega));
+  $('#login').classList.add('hide');$('#app').classList.remove('hide');const h=location.hash.slice(1);route=V[h]?h:(PERM[funcao]||['inicio'])[0];render();
+  if(!ligado){ligado=true;let t;const recarga=c=>{clearTimeout(t);t=setTimeout(async()=>{await carrega(c);render()},400)};
+    C.forEach(c=>db.channel('rt-'+c).on('postgres_changes',{event:'*',schema:'public',table:c==='equipe'?'perfis':c},()=>recarga(c)).subscribe())}
+}
+async function iniciar(){
+  if(!window.supabase){painel('<p>Não foi possível carregar o sistema. Verifique sua internet e recarregue a página.</p>');return}
+  db=window.supabase.createClient(SUPA_URL,SUPA_KEY);
+  db.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){modo='novasenha';$('#app').classList.add('hide');$('#login').classList.remove('hide');telaLogin()}});
+  if(/type=recovery/.test(location.hash))return;
+  carregarUsuario();
+}
+iniciar();
+}
+</script>
+</body>
+</html>
