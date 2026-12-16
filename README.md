@@ -1,6 +1,6 @@
 # Hotel Nossa Senhora das Dores — Sistema de gestão
 
-Sistema web da recepção, governança e gerência do hotel: 36 quartos, reservas, check-in e check-out, hóspedes, limpeza, financeiro, relatórios e histórico de atividades.
+Sistema web da recepção, governança e gerência do hotel: 36 quartos (térreo 1–19, 1º andar 20–23, 2º andar 24–36), reservas, check-in e check-out, hóspedes, limpeza, financeiro, relatórios e histórico de atividades.
 
 - **Site:** arquivos estáticos (`index.html`), publicados no Vercel.
 - **Banco de dados e login:** Supabase, projeto `hotel-nsd` (região São Paulo).

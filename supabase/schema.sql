@@ -98,3 +98,12 @@ on conflict (id) do nothing;
 revoke execute on function public.novo_usuario() from public, anon, authenticated;
 revoke execute on function public.minha_funcao() from public, anon;
 grant execute on function public.minha_funcao() to authenticated;
+
+-- Numeração real (16/12/2026): quartos 1 a 36 — térreo 1–19, 1º andar 20–23, 2º andar 24–36
+delete from public.quartos where not exists (select 1 from public.reservas r where r.data->>'quartoId' = quartos.id);
+insert into public.quartos (id, data)
+select 'q' || n, jsonb_build_object('numero', n::text,
+  'andar', case when n <= 19 then '0' when n <= 23 then '1' else '2' end,
+  'tipo', 'Casal', 'capacidade', 2, 'diaria', 180, 'status', 'livre', 'obs', '')
+from generate_series(1,36) n
+on conflict (id) do nothing;

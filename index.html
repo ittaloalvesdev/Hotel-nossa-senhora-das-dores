@@ -202,7 +202,8 @@ const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearT
 const arr=c=>Object.entries(S[c]).map(([id,v])=>({id,...v}));
 const numSort=(a,b)=>String(a.numero).localeCompare(String(b.numero),'pt',{numeric:true});
 const quartos=()=>arr('quartos').sort(numSort);
-const andarDe=q=>String(q.andar||String(q.numero)[0]);
+const andarDe=q=>String(q.andar??String(q.numero)[0]);
+const nomeAndar=a=>String(a)==='0'?'Térreo':a+'º andar';
 const hosp=id=>S.hospedes[id]||{nome:'Hóspede removido'};
 const qto=id=>S.quartos[id]||{numero:'?'};
 const total=r=>noites(r.entrada,r.saida)*(Number(r.diaria)||0);
@@ -264,7 +265,7 @@ const nova=`<button class="pbtn" data-a="novaRes">${I(IC.mais2)}Nova reserva</bu
 const seg=(id,opts,v)=>`<div class="seg" role="group">${opts.map(([k,t])=>`<button data-seg="${id}" data-v="${k}" aria-pressed="${k===v}">${t}</button>`).join('')}</div>`;
 const srch=ph=>`<label class="search">${I(IC.busca)}<input id="busca" type="search" placeholder="${ph}" value="${esc(busca)}" aria-label="${ph}"></label>`;
 const andares=()=>[...new Set(quartos().map(andarDe))];
-const segAndar=()=>seg('andar',[['todos','Todos'],...andares().map(a=>[a,a+'º andar'])],andar);
+const segAndar=()=>seg('andar',[['todos','Todos'],...andares().map(a=>[a,nomeAndar(a)])],andar);
 const filtraAndar=qs=>andar==='todos'?qs:qs.filter(q=>andarDe(q)===andar);
 const resRow=(r,btn)=>`<div class="rowi" role="button" tabindex="0" data-a="verRes" data-id="${r.id}"><div class="ini">${esc(qto(r.quartoId).numero)}</div><div class="t"><b>${esc(hosp(r.hospedeId).nome)}</b><small>${br(r.entrada)} – ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s) · ${brl(total(r))}</small></div>${btn||`<span class="pill ${STR[r.status][1]}">${STR[r.status][0]}</span>`}${I(IC.chev).replace('class="i"','class="i chev"')}</div>`;
 
@@ -275,7 +276,7 @@ function tile(q){
   else if(p&&p.entrada===hoje()&&q.status==='livre'){cls='res';sub='Chega hoje'}
   return `<button class="tile ${cls}" data-a="quarto" data-id="${q.id}"><b>${esc(q.numero)}</b><small>${esc(q.tipo)}</small><small>${esc(sub)}</small></button>`;
 }
-function tilesPorAndar(qs){const g={};qs.forEach(q=>(g[andarDe(q)]=g[andarDe(q)]||[]).push(q));return Object.entries(g).map(([a,l])=>`<div class="floor"><p class="gh"><span>${a}º andar</span><span>${l.filter(q=>hospedado(q.id)).length}/${l.length} ocupados</span></p><div class="tiles">${l.map(tile).join('')}</div></div>`).join('')||'<div class="group"><p class="empty">Nenhum quarto cadastrado.</p></div>'}
+function tilesPorAndar(qs){const g={};qs.forEach(q=>(g[andarDe(q)]=g[andarDe(q)]||[]).push(q));return Object.entries(g).map(([a,l])=>`<div class="floor"><p class="gh"><span>${nomeAndar(a)}</span><span>${l.filter(q=>hospedado(q.id)).length}/${l.length} ocupados</span></p><div class="tiles">${l.map(tile).join('')}</div></div>`).join('')||'<div class="group"><p class="empty">Nenhum quarto cadastrado.</p></div>'}
 
 /* ---------- telas ---------- */
 const V={};
@@ -433,7 +434,7 @@ function formQto(id){
   const h=id&&hospedado(id),p=id&&proxima(id);
   sheet(id?'Quarto '+q.numero:'Novo quarto',`${h?`<div class="det"><small>Hospedado agora</small><h2>${esc(hosp(h.hospedeId).nome)}</h2><small>até ${br(h.saida)}</small></div><button type="button" class="big alt" data-a="verRes" data-id="${h.id}">Ver hospedagem</button>`:''}
   ${!h&&p?`<div class="calc">Próxima chegada: ${esc(hosp(p.hospedeId).nome)} em ${br(p.entrada)}</div>`:''}
-  ${g?`<div class="fg">${F('numero','Número',q.numero,'text','required')}${F('andar','Andar',q.andar||andarDe(q),'number','min="0"')}${Sl('tipo','Tipo',['Solteiro','Casal','Duplo','Triplo','Família','Suíte'].map(t=>[t,t]),q.tipo)}${F('capacidade','Capacidade',q.capacidade,'number','min="1"')}${F('diaria','Diária (R$)',q.diaria,'number','step="0.01" min="0"')}</div>`:''}
+  ${g?`<div class="fg">${F('numero','Número',q.numero,'text','required')}${Sl('andar','Andar',[['0','Térreo'],['1','1º andar'],['2','2º andar'],['3','3º andar']],q.andar??andarDe(q))}${Sl('tipo','Tipo',['Solteiro','Casal','Duplo','Triplo','Família','Suíte'].map(t=>[t,t]),q.tipo)}${F('capacidade','Capacidade',q.capacidade,'number','min="1"')}${F('diaria','Diária (R$)',q.diaria,'number','step="0.01" min="0"')}</div>`:''}
   <div class="fg">${Sl('status','Situação',Object.entries(QST).map(([k,v])=>[k,v[0]]),q.status)}${T('obs','Observações',q.obs)}</div>
   ${!h&&id?`<button type="button" class="big alt" data-a="novaRes" data-q="${id}">Reservar este quarto</button>`:''}${id&&g?btnDel('delQto',id):''}`,
   d=>{if(g&&!String(d.numero).trim())return'Informe o número.';const n={...q,...d};if(g){n.capacidade=Number(d.capacidade)||1;n.diaria=Number(d.diaria)||0}
