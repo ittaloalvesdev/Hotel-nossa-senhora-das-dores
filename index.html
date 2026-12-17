@@ -178,10 +178,25 @@ main{padding:28px clamp(16px,4vw,44px) 120px;max-width:1180px;width:100%}
 <div id="veil"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="sh"><button id="shC">Cancelar</button><h3 id="shT"></h3><button class="ok" id="shO">Salvar</button></div><form class="sb" id="shB" novalidate></form></div>
 <div id="toast" role="status"></div>
+<style>
+#print{display:none}
+.rc-prev{background:#fff;color:#0E1F3D;border-radius:14px;padding:4px;overflow:hidden}
+.rc-doc{font-family:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;color:#0E1F3D;background:#fff;border:1.5px solid #1B3F8B;border-radius:12px;padding:18px 20px;font-size:14px;line-height:1.55}
+.rc-top{display:flex;gap:12px;align-items:flex-start;border-bottom:1px solid #D5E1F1;padding-bottom:12px;margin-bottom:12px}
+.rc-logo{width:50px;height:50px;flex:none}
+.rc-h{flex:1;display:flex;flex-direction:column;font-size:11.5px;color:#4F6283;line-height:1.4}.rc-h b{font-family:Marcellus,Georgia,serif;font-weight:400;font-size:18px;color:#1B3F8B}
+.rc-n{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2px}.rc-n span{font-size:11px;font-weight:700;letter-spacing:.25em;color:#4A86C5}.rc-n b{font-size:14px}.rc-n em{font-style:normal;font-weight:800;font-size:18px;color:#fff;background:#1B3F8B;border-radius:8px;padding:3px 10px}
+.rc-p{margin:0 0 8px}
+.rc-ass{margin:26px auto 0;width:62%;text-align:center;display:flex;flex-direction:column;font-size:12px;color:#4F6283}.rc-ass div{border-top:1px solid #0E1F3D;margin-bottom:4px}.rc-ass b{color:#0E1F3D;font-size:13px}
+.rc-via{margin:12px 0 0;text-align:right;font-size:10px;font-weight:700;letter-spacing:.2em;color:#4A86C5;text-transform:uppercase}
+.rc-corte{text-align:center;color:#6b7a93;font-size:11px;border-top:1px dashed #9aa7bd;margin:9mm 0;padding-top:2mm}
+@media print{@page{size:A4 portrait;margin:12mm}body{background:#fff!important}body>*:not(#print){display:none!important}#print{display:block!important}.rc-doc{break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:12.5pt}}
+</style>
+<div id="print" aria-hidden="true"></div>
 
 <script>
 {
-const C=['quartos','hospedes','reservas','lancamentos','atividades','equipe','envios'];
+const C=['quartos','hospedes','reservas','lancamentos','atividades','equipe','envios','recibos','config'];
 const SUPA_URL='https://wenznyaksdpaajbjoqhs.supabase.co',SUPA_KEY='sb_publishable_TzGSqaP1G_EdBOwN3z5I5A_1fT567gp';
 const S={};C.forEach(c=>S[c]={});
 let db=null,user=null,uidMe='',nomeMe='',funcao='',demoMode=false,route='inicio',busca='',fres='ativas',andar='todos',mDias=14,mesFin='',sheetOpen=false;
@@ -219,6 +234,7 @@ const IC={
  reservas:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>',
  hospedes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.5c1.7.7 2.8 2.5 3 5.5"/>',
  quartos:'<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
+ recibos:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
  lembretes:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>',
  governanca:'<path d="m12 3 1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
  financeiro:'<rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9v6M18 9v6"/>',
@@ -227,8 +243,8 @@ const IC={
  atividades:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  mais:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
  mais2:'<path d="M12 5v14M5 12h14"/>',busca:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',chev:'<path d="m9 6 6 6-6 6"/>'};
-const PAGES=[['inicio','Início'],['mapa','Mapa'],['reservas','Reservas'],['hospedes','Hóspedes'],['lembretes','Lembretes'],['quartos','Quartos'],['governanca','Governança'],['financeiro','Financeiro'],['relatorios','Relatórios'],['equipe','Equipe'],['atividades','Atividades']];
-const PERM={gerente:PAGES.map(p=>p[0]),recepcao:['inicio','mapa','reservas','hospedes','lembretes','quartos','governanca','atividades'],governanca:['governanca','quartos']};
+const PAGES=[['inicio','Início'],['mapa','Mapa'],['reservas','Reservas'],['hospedes','Hóspedes'],['lembretes','Lembretes'],['recibos','Recibos'],['quartos','Quartos'],['governanca','Governança'],['financeiro','Financeiro'],['relatorios','Relatórios'],['equipe','Equipe'],['atividades','Atividades']];
+const PERM={gerente:PAGES.map(p=>p[0]),recepcao:['inicio','mapa','reservas','hospedes','lembretes','recibos','quartos','governanca','atividades'],governanca:['governanca','quartos']};
 const pode=p=>(PERM[funcao]||[]).includes(p);
 
 /* ---------- dados ---------- */
@@ -246,7 +262,7 @@ function frame(){
   const allowed=PAGES.filter(p=>pode(p[0]));
   const pend=arr('equipe').filter(e=>e.funcao==='pendente'&&e.ativo).length,urg=pode('lembretes')?lembretesUrgentes():0;
   const link=([k,t])=>`<a class="nav" href="#${k}" ${k===route?'aria-current="page"':''}>${I(IC[k])}${t}${k==='equipe'&&pend?`<span class="badge">${pend}</span>`:''}${k==='lembretes'&&urg?`<span class="badge">${urg}</span>`:''}</a>`;
-  const opera=allowed.filter(p=>['inicio','mapa','reservas','hospedes','lembretes','quartos','governanca'].includes(p[0])),adm=allowed.filter(p=>!opera.includes(p));
+  const opera=allowed.filter(p=>['inicio','mapa','reservas','hospedes','lembretes','recibos','quartos','governanca'].includes(p[0])),adm=allowed.filter(p=>!opera.includes(p));
   $('#side').innerHTML=`<div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#1B3F8B"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#FFFFFF"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#FFFFFF"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#DCE9F7"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#DCE9F7"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="28.4" y="44" width="7.2" height="1.8" rx=".9" fill="#4A86C5"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/></svg><div><small>HOTEL</small><b>Nossa Senhora das Dores</b></div></div>
   ${opera.map(link).join('')}${adm.length?`<div class="navsec">Administração</div>${adm.map(link).join('')}`:''}
   <div class="me"><div class="av">${esc(iniciais(nomeMe))}</div><div class="who"><b>${esc(nomeMe||'Usuário')}</b><span>${esc(FUN[funcao]||'')}</span></div><button data-a="sair">Sair</button></div>`;
@@ -436,6 +452,84 @@ function verLembrete(id){
   <div><p class="gh"><span>${ds.length} hóspede(s)</span></p><div class="group">${ds.map(g=>{const f=fone(g.telefone),s=enviado(e,g.id);return `<div class="rowi"><div class="ini">${esc(iniciais(g.nome))}</div><div class="t"><b>${esc(g.nome)}</b><small>${esc(g.telefone||'Sem telefone')}${g.jaReservou?' · já reservou':''}${s?` · enviada ${esc(br(s.quando.slice(0,10)))}`:''}</small></div>${f?`<button type="button" class="act ${s?'alt':''}" data-a="wpp" data-id="${esc(g.id)}">${s?'Reenviar':'WhatsApp'}</button>`:''}</div>`}).join('')||'<p class="empty">Ninguém para enviar ainda. Os hóspedes aparecem aqui depois da primeira estadia.</p>'}</div></div>`,null);
 }
 
+/* ---------- recibos ---------- */
+const HOTEL_PADRAO={nome:'Hotel Nossa Senhora das Dores',cnpj:'',endereco:'Rua Padre Cícero, 56 - Centro, Juazeiro do Norte - CE',telefone:'(88) 99633-1994',cidade:'Juazeiro do Norte'};
+const hotel=()=>({...HOTEL_PADRAO,...(S.config.hotel||{})});
+const FORMAS=['Pix','Dinheiro','Cartão de débito','Cartão de crédito','Transferência'];
+function porExtenso(v){
+  const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const D=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const CE=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const ate999=n=>{if(n===100)return'cem';const p=[],h=Math.floor(n/100),r=n%100;if(h)p.push(CE[h]);if(r)p.push(r<20?U[r]:D[Math.floor(r/10)]+(r%10?' e '+U[r%10]:''));return p.join(' e ')};
+  const inteiro=n=>{if(!n)return'zero';const g=[[Math.floor(n/1e6),k=>k===1?'um milhão':ate999(k)+' milhões'],[Math.floor(n%1e6/1000),k=>k===1?'mil':ate999(k)+' mil'],[n%1000,ate999]].filter(([k])=>k);
+    return g.map(([k,f],i)=>(i&&(k<100||k%100===0)?'e ':'')+f(k)).join(' ')};
+  const tot=Math.round((Number(v)||0)*100),re=Math.floor(tot/100),ce=tot%100;
+  const pr=re?inteiro(re)+(re===1?' real':(re%1e6===0?' de reais':' reais')):'';
+  const pc=ce?inteiro(ce)+(ce===1?' centavo':' centavos'):'';
+  return pr&&pc?pr+' e '+pc:(pr||pc||'zero real');
+}
+const numRec=n=>String(n||0).padStart(6,'0');
+const dataExtenso=s=>{const m=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];return `${Number(s.slice(8,10))} de ${m[Number(s.slice(5,7))-1]} de ${s.slice(0,4)}`};
+const MARCA='<path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#1B3F8B"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#fff"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#fff"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#DCE9F7"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#DCE9F7"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/>';
+function reciboHTML(r,via){
+  const H=hotel();
+  return `<div class="rc-doc"><div class="rc-top"><svg viewBox="0 0 64 64" class="rc-logo" aria-hidden="true">${MARCA}</svg><div class="rc-h"><b>${esc(H.nome)}</b><span>${esc(H.endereco)}</span><span>WhatsApp ${esc(H.telefone)}${H.cnpj?` · CNPJ ${esc(H.cnpj)}`:''}</span></div>
+  <div class="rc-n"><span>RECIBO</span><b>Nº ${numRec(r.numero)}</b><em>${brl(r.valor)}</em></div></div>
+  <p class="rc-p">Recebemos de <b>${esc(r.nome)}</b>${r.documento?`, documento <b>${esc(r.documento)}</b>`:''}, a quantia de <b>${brl(r.valor)}</b> (<i>${esc(porExtenso(r.valor))}</i>), referente a <b>${esc(r.referente)}</b>.</p>
+  <p class="rc-p">Forma de pagamento: <b>${esc(r.forma)}</b>.</p>
+  <p class="rc-p" style="text-align:right">${esc(H.cidade)}, ${dataExtenso(r.data)}.</p>
+  <div class="rc-ass"><div></div><b>${esc(H.nome)}</b><span>${esc(r.emitente||'')}</span></div>
+  ${via?`<p class="rc-via">${via}</p>`:''}</div>`;
+}
+V.recibos=()=>{
+  const b=busca.toLowerCase();let rs=arr('recibos').sort((a,c)=>(c.numero||0)-(a.numero||0));
+  if(b)rs=rs.filter(r=>(r.nome+' '+numRec(r.numero)+' '+r.referente).toLowerCase().includes(b));
+  const mes=hoje().slice(0,7),totMes=arr('recibos').filter(r=>String(r.data).startsWith(mes)).reduce((s,r)=>s+Number(r.valor||0),0);
+  return head('Recibos',`${arr('recibos').length} emitidos · ${brl(totMes)} neste mês`,`${funcao==='gerente'?'<button class="sbtn" data-a="emitente">Dados do hotel</button> ':''}<button class="pbtn" data-a="novoRecibo">${I(IC.mais2)}Novo recibo</button>`)+
+  `<div class="tools">${srch('Nome, número ou referência')}</div><div class="group">${rs.slice(0,300).map(r=>`<div class="rowi" role="button" tabindex="0" data-a="verRecibo" data-id="${esc(r.id)}"><div class="ini" style="font-size:11px">${esc(String(r.numero||'…'))}</div><div class="t"><b>${esc(r.nome)}</b><small>${br(r.data)} · ${esc(r.forma)} · ${esc(r.referente)}</small></div><span class="r" style="font-weight:600;color:var(--ink)">${brl(r.valor)}</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`).join('')||'<p class="empty">Nenhum recibo ainda. Emita pelo botão acima ou direto de uma reserva.</p>'}</div>`;
+};
+function referenteRes(r){const q=qto(r.quartoId),n=noites(r.entrada,r.saida);return `hospedagem no quarto ${q.numero}, de ${br(r.entrada)} a ${br(r.saida)} (${n} ${n===1?'diária':'diárias'})`}
+function formRecibo(pre={}){
+  const hs=arr('hospedes').sort((a,c)=>a.nome.localeCompare(c.nome,'pt'));
+  const h0=pre.hospedeId?S.hospedes[pre.hospedeId]:null;
+  sheet('Novo recibo',`<div class="fg">${Sl('hospedeId','Recebido de',[['__outro','Outra pessoa (digitar)'],...hs.map(h=>[h.id,h.nome])],pre.hospedeId||(hs[0]?.id||'__outro'))}<div id="rOutro" class="hide">${F('nome','Nome')}</div>${F('documento','CPF ou RG',h0?.documento||'')}</div>
+  <div class="fg">${F('valor','Valor (R$)',pre.valor||'','number','step="0.01" min="0" inputmode="decimal"')}${Sl('forma','Pagamento',FORMAS.map(x=>[x,x]),pre.forma||'Pix')}${F('data','Data',hoje(),'date')}</div>
+  <div class="fg">${T('referente','Referente a',pre.referente||'hospedagem')}</div><div class="calc" id="calc"></div>`,
+  d=>{const v=Number(d.valor);if(!(v>0))return'Informe o valor.';
+    const outro=d.hospedeId==='__outro',nome=outro?(d.nome||'').trim():hosp(d.hospedeId).nome;if(!nome)return'Informe de quem recebeu.';
+    if(!d.referente.trim())return'Diga a que se refere o pagamento.';
+    if(!outro&&d.documento&&!S.hospedes[d.hospedeId].documento)save('hospedes',d.hospedeId,{...S.hospedes[d.hospedeId],documento:d.documento.trim()});
+    emitir({nome,hospedeId:outro?'':d.hospedeId,documento:(d.documento||'').trim(),valor:v,forma:d.forma,data:d.data||hoje(),referente:d.referente.trim(),reservaId:pre.reservaId||'',emitente:nomeMe,por:uidMe,criado:agora()});
+  },'Emitir');
+  const fm=$('#shB'),upd=()=>{const f=Object.fromEntries(new FormData(fm));$('#rOutro').classList.toggle('hide',f.hospedeId!=='__outro');$('#calc').innerHTML=Number(f.valor)>0?`<b>${brl(f.valor)}</b>${esc(porExtenso(f.valor))}`:'Digite o valor para ver por extenso.'};
+  fm.hospedeId.onchange=()=>{const h=S.hospedes[fm.hospedeId.value];fm.documento.value=h?.documento||'';upd()};fm.oninput=upd;upd();
+}
+async function emitir(d){
+  const id=uid();let numero=null;
+  if(db){const{data,error}=await db.from('recibos').insert({id,data:d}).select('numero').single();if(error){toast('Não foi possível emitir o recibo.');return}numero=data.numero}
+  else numero=Math.max(0,...arr('recibos').map(r=>r.numero||0))+1;
+  S.recibos[id]={...d,numero};log(`Emitiu o recibo nº ${numRec(numero)} de ${brl(d.valor)} para ${d.nome}`);render();
+  toast('Recibo nº '+numRec(numero)+' emitido');setTimeout(()=>verRecibo(id),260);
+}
+function verRecibo(id){
+  const r=S.recibos[id];if(!r)return;const g=S.hospedes[r.hospedeId],f=g&&fone(g.telefone);
+  sheet('Recibo nº '+numRec(r.numero),`<div class="rc-prev">${reciboHTML(r,'')}</div>
+  <button type="button" class="big" data-a="imprimirRecibo" data-id="${esc(id)}">Imprimir (via do hotel e do hóspede)</button>
+  ${f?`<button type="button" class="big alt" data-a="zapRecibo" data-id="${esc(id)}">Enviar resumo pelo WhatsApp</button>`:''}
+  ${funcao==='gerente'?btnDel('delRecibo',id,'Excluir recibo'):''}`,null);
+}
+function imprimirRecibo(id){
+  const r=S.recibos[id];$('#print').innerHTML=reciboHTML(r,'Via do hotel')+'<div class="rc-corte">✂ recorte aqui</div>'+reciboHTML(r,'Via do hóspede');
+  log(`Imprimiu o recibo nº ${numRec(r.numero)}`);setTimeout(()=>window.print(),60);
+}
+function editarEmitente(){
+  const H=hotel();
+  sheet('Dados do hotel nos recibos',`<div class="fg">${F('nome','Nome',H.nome)}${F('cnpj','CNPJ',H.cnpj)}${F('telefone','Telefone',H.telefone)}${F('cidade','Cidade',H.cidade)}</div><div class="fg">${T('endereco','Endereço',H.endereco)}</div><p class="note">Esses dados aparecem no cabeçalho de todos os recibos.</p>`,
+  d=>{const v={nome:d.nome.trim(),cnpj:d.cnpj.trim(),telefone:d.telefone.trim(),cidade:d.cidade.trim(),endereco:d.endereco.trim()};const ex=!!S.config.hotel;S.config.hotel=v;render();
+    if(db)(ex?db.from('config').update({data:v}).eq('id','hotel'):db.from('config').insert({id:'hotel',data:v})).then(({error})=>{if(error)toast('Não foi possível salvar os dados do hotel.')});
+    log('Atualizou os dados do hotel nos recibos');toast('Dados salvos')});
+}
+
 /* ---------- folhas ---------- */
 let onOk=null;
 function sheet(t,body,ok,okLabel='Salvar'){
@@ -458,6 +552,7 @@ function verRes(id){
   <div class="calc">${br(r.entrada)} a ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s) · ${r.hospedes||1} pessoa(s)<b>${brl(t)}</b>${falta>0?`A receber ${brl(falta)}`:'Pago'}${r.obs?`<br><small style="color:var(--muted)">${esc(r.obs)}</small>`:''}</div>
   ${r.status==='confirmada'?`<button type="button" class="big" data-a="checkin" data-id="${id}">Fazer check-in</button>`:''}${r.status==='hospedado'?`<button type="button" class="big" data-a="checkout" data-id="${id}">Fazer check-out</button>`:''}
   ${r.status!=='finalizada'?`<button type="button" class="big alt" data-a="editRes" data-id="${id}">Editar reserva</button>`:''}
+  ${r.status!=='cancelada'&&pode('recibos')?`<button type="button" class="big alt" data-a="emitirRes" data-id="${id}">Emitir recibo</button>`:''}
   ${r.status==='confirmada'?btnDel('cancelar',id,'Cancelar reserva'):''}`,null);
 }
 function formRes(id,pre={}){
@@ -522,7 +617,8 @@ function checkout(id){
     if(rec>0)save('lancamentos',uid(),{data:hoje(),tipo:'receita',categoria:'Hospedagem',descricao:`${n} · quarto ${qn} (${d.forma})`,valor:rec,reservaId:id});
     save('reservas',id,{...r,status:'finalizada',pago:t+ex,checkout:agora()});
     save('quartos',r.quartoId,{...S.quartos[r.quartoId],status:'limpeza'},`Check-out de ${n} no quarto ${qn}${rec>0?` · recebeu ${brl(rec)}`:''}`);
-    toast('Check-out concluído. Quarto enviado para limpeza.')},'Concluir');
+    toast('Check-out concluído. Quarto enviado para limpeza.');
+    if(pode('recibos'))setTimeout(()=>formRecibo({hospedeId:r.hospedeId,reservaId:id,valor:t+ex,forma:d.forma,referente:referenteRes(r)+(ex>0?` e consumo extra de ${brl(ex)}`:'')}),300)},'Concluir');
   const fm=$('#shB'),upd=()=>{$('#calc').innerHTML=`Total da hospedagem ${brl(t)} · já pago ${brl(r.pago)}<b>Receber agora ${brl(falta+(Number(fm.extras.value)||0))}</b>`};fm.oninput=upd;upd();
 }
 function editEq(id){
@@ -547,6 +643,10 @@ const confirmaDel=(c,t)=>b=>{if(b.dataset.ok){const n=S[c][b.dataset.id];del(c,b
 ACT.delHosp=b=>{if(arr('reservas').some(r=>r.hospedeId===b.dataset.id&&ativa(r)))return toast('Esse hóspede tem reserva ativa.');confirmaDel('hospedes',n=>'Excluiu o hóspede '+n.nome)(b)};
 ACT.delQto=b=>{if(arr('reservas').some(r=>r.quartoId===b.dataset.id&&ativa(r)))return toast('Esse quarto tem reserva ativa.');confirmaDel('quartos',n=>'Excluiu o quarto '+n.numero)(b)};
 ACT.verLembrete=b=>verLembrete(b.dataset.id);
+ACT.novoRecibo=()=>formRecibo();ACT.verRecibo=b=>verRecibo(b.dataset.id);ACT.imprimirRecibo=b=>imprimirRecibo(b.dataset.id);ACT.emitente=()=>editarEmitente();
+ACT.emitirRes=b=>{const r=S.reservas[b.dataset.id];formRecibo({hospedeId:r.hospedeId,reservaId:b.dataset.id,valor:Number(r.pago)>0?Number(r.pago):total(r),referente:referenteRes(r)})};
+ACT.zapRecibo=b=>{const r=S.recibos[b.dataset.id],g=S.hospedes[r.hospedeId];const t=`Olá, ${primeiroNome(r.nome)}! Segue o seu recibo do ${hotel().nome}:\n\nRecibo nº ${numRec(r.numero)}\nValor: ${brl(r.valor)} (${porExtenso(r.valor)})\nReferente a: ${r.referente}\nPagamento: ${r.forma} em ${br(r.data)}/${r.data.slice(0,4)}\n\nObrigado pela preferência! 🙏`;window.open(`https://wa.me/${fone(g.telefone)}?text=${encodeURIComponent(t)}`,'_blank','noopener')};
+ACT.delRecibo=b=>{if(b.dataset.ok){const r=S.recibos[b.dataset.id];del('recibos',b.dataset.id,`Excluiu o recibo nº ${numRec(r.numero)}`);fechar();toast('Recibo excluído')}else{b.dataset.ok=1;b.textContent='Toque de novo para confirmar'}};
 ACT.wpp=b=>{const e=evAtual,g=S.hospedes[b.dataset.id];if(!e||!g)return;const t=textoMsg($('#lMsg').value,e,primeiroNome(g.nome));
   window.open(`https://wa.me/${fone(g.telefone)}?text=${encodeURIComponent(t)}`,'_blank','noopener');
   const id=`${e.id}-${b.dataset.id}`,novo=!S.envios[id];S.envios[id]={evento:e.id,hospedeId:b.dataset.id,quando:agora(),por:uidMe};
@@ -555,7 +655,7 @@ ACT.wpp=b=>{const e=evAtual,g=S.hospedes[b.dataset.id];if(!e||!g)return;const t=
 ACT.copiaMsg=async b=>{const e=evAtual;const base=$('#lMsg').value.replace(/,\s*\{nome\}(?=[!,.])/g,'').replace(/^\{nome\},\s*(\S)/,(m,c)=>c.toUpperCase()).replaceAll('{nome}','');const t=textoMsg(base,e,'');try{await navigator.clipboard.writeText(t);b.textContent='Mensagem copiada'}catch(_){toast('Não foi possível copiar.')}};
 ACT.delLanc=confirmaDel('lancamentos',n=>'Excluiu o lançamento '+n.descricao);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a]){e.preventDefault();const a=b.dataset.a;
-  const abre=['novaRes','verRes','editRes','checkout','quarto','novoHosp','editHosp','novoQto','novoLanc','editLanc','editEq','aprovar'];
+  const abre=['novaRes','verRes','editRes','checkout','quarto','novoHosp','editHosp','novoQto','novoLanc','editLanc','editEq','aprovar','novoRecibo','verRecibo','emitente','emitirRes','verLembrete'];
   if(sheetOpen&&abre.includes(a)){sheetOpen=false;$('#veil').classList.remove('on');$('#sheet').classList.remove('on');setTimeout(()=>ACT[a](b),200);return}
   ACT[a](b);return}
   const s=e.target.closest('[data-seg]');if(s){const v=s.dataset.v;({fres:()=>fres=v,andar:()=>andar=v,dias:()=>mDias=Number(v)})[s.dataset.seg]();render()}});
@@ -586,7 +686,9 @@ $('#lgPanel').addEventListener('submit',async e=>{e.preventDefault();const f=Obj
   }catch(err){telaLogin(err.message)}
 });
 async function buscaTudo(c){let out=[],de=0;for(;;){let q=db.from(c).select('id,data');if(c==='atividades')q=q.order('atualizado',{ascending:false}).limit(300);else q=q.range(de,de+999);const{data,error}=await q;if(error||!data)break;out=out.concat(data);if(c==='atividades'||data.length<1000)break;de+=1000}return out}
-async function carrega(c){if(c==='equipe'){if(funcao!=='gerente')return;const{data}=await db.from('perfis').select('*');const o={};(data||[]).forEach(p=>o[p.id]=p);S.equipe=o;return}
+async function carrega(c){if(c==='recibos'){if(funcao==='governanca')return;let out=[],de=0;for(;;){const{data,error}=await db.from('recibos').select('id,data,numero').range(de,de+999);if(error||!data)break;out=out.concat(data);if(data.length<1000)break;de+=1000}const o={};out.forEach(r=>o[r.id]={...r.data,numero:r.numero});S.recibos=o;return}
+  if(c==='config'){const{data}=await db.from('config').select('id,data');const o={};(data||[]).forEach(r=>o[r.id]=r.data);S.config=o;return}
+  if(c==='equipe'){if(funcao!=='gerente')return;const{data}=await db.from('perfis').select('*');const o={};(data||[]).forEach(p=>o[p.id]=p);S.equipe=o;return}
   if(c==='lancamentos'&&funcao!=='gerente')return;if((c==='atividades'||c==='envios')&&funcao==='governanca')return;
   const o={};(await buscaTudo(c)).forEach(r=>o[r.id]=r.data);S[c]=o}
 let ligado=false;
