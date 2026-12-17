@@ -12,7 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Marcellus&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--acc:light-dark(#1b3f8b,#6f9de0);--manto:#1b3f8b;--ceu:#4a86c5;--bg:light-dark(#f2f5fa,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#eef3fa,#2c2c2e);--ink:light-dark(#0e1f3d,#f5f7fb);--muted:light-dark(#5f6f88,#98989f);--sep:light-dark(#dfe6f0,#38383a);--ok:light-dark(#1f8a4c,#30d158);--warn:light-dark(#a35d00,#ffb340);--bad:light-dark(#c4271c,#ff6961);--glass:light-dark(#ffffffc7,#1c1c1ec7)}
+:root{color-scheme:light dark;--rom:light-dark(#b7791f,#f0b44c);--acc:light-dark(#1b3f8b,#6f9de0);--manto:#1b3f8b;--ceu:#4a86c5;--bg:light-dark(#f2f5fa,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#eef3fa,#2c2c2e);--ink:light-dark(#0e1f3d,#f5f7fb);--muted:light-dark(#5f6f88,#98989f);--sep:light-dark(#dfe6f0,#38383a);--ok:light-dark(#1f8a4c,#30d158);--warn:light-dark(#a35d00,#ffb340);--bad:light-dark(#c4271c,#ff6961);--glass:light-dark(#ffffffc7,#1c1c1ec7)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
@@ -169,6 +169,62 @@ main.still .anim,main.still .ring2,main.still .bt i{animation:none}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:-6px 0 16px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
 .scroll{overflow-x:auto}
+.mpk{display:flex;gap:10px;overflow-x:auto;margin:0 0 16px;scrollbar-width:none;padding-bottom:2px}.mpk::-webkit-scrollbar{display:none}
+.mpk>div{flex:1 0 118px;background:var(--card);border-radius:16px;padding:12px 16px;animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.mpk>div:nth-child(2){animation-delay:.04s}.mpk>div:nth-child(3){animation-delay:.08s}.mpk>div:nth-child(4){animation-delay:.12s}
+.mpk span{display:block;font-size:12.5px;color:var(--muted)}.mpk b{display:block;font-size:26px;letter-spacing:-.03em;line-height:1.15}.mpk small{font-size:12px;color:var(--muted)}
+.mpk .hero{background:linear-gradient(135deg,var(--manto),var(--ceu));color:#fff}.mpk .hero span,.mpk .hero small{color:#ffffffc4}
+.mpt{align-items:center}
+.mpnav{display:flex;align-items:center;gap:2px;background:var(--card2);border-radius:12px;padding:3px}
+.mpnav button{border:0;background:none;font:inherit;color:var(--ink);height:34px;min-width:34px;border-radius:9px;cursor:pointer;font-weight:600;font-size:20px;line-height:1;padding:0 8px}
+.mpnav button:hover{background:var(--card)}.mpnav .hjb{font-size:14px;background:var(--card);color:var(--acc);margin-left:4px}
+.mpdt{position:relative;font-size:14px;font-weight:600;padding:0 8px;white-space:nowrap;cursor:pointer}
+.mpdt input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.mph{font-size:13px;color:var(--muted);margin:-8px 0 10px}
+.sdl{background:var(--card2);position:relative}.sdl::after,.bar .sd{content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:#f5b700;box-shadow:0 0 0 2px var(--card)}
+.sdl::after{right:-2px;top:-2px}
+.mp{--hw:minmax(23px,1fr);--cw:64px;overflow:auto;max-height:max(440px,calc(100dvh - 320px));background:var(--card);border-radius:18px;overscroll-behavior:contain;position:relative;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.mp.d7{--hw:minmax(26px,1fr)}.mp.d30{--hw:minmax(17px,1fr);--cw:54px}
+.mp .hd,.mp .row,.mp .fl{display:grid;grid-template-columns:var(--cw) repeat(var(--h),var(--hw));min-width:min-content}
+.mp .hd{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--sep);padding-top:6px}
+.mp .cn{grid-column:1;position:sticky;left:0;z-index:6;background:var(--card);font-size:12px;color:var(--muted);display:flex;align-items:flex-end;padding:0 0 8px 12px}
+.mp .rb{margin:0 1px 4px;height:18px;border-radius:6px;background:color-mix(in srgb,var(--rom) 18%,transparent);color:var(--rom);font-size:11px;font-weight:600;padding:0 6px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mp .dh{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--muted);padding:2px 0 4px;border-radius:10px 10px 0 0;position:relative}
+.mp .dh b{font-size:16px;color:var(--ink);font-weight:600;line-height:1.2}.mp .dh em{font-style:normal;font-size:10px;position:absolute;top:-4px;left:3px;color:var(--acc);font-weight:600;display:none}
+.mp .dh.wk span{color:var(--acc)}.mp .dh.rm b{color:var(--rom)}
+.mp .dh.hj{background:var(--acc)}.mp .dh.hj span,.mp .dh.hj b{color:#fff}
+.mp .oc{height:20px;margin:0 2px 6px;border-radius:6px;background:linear-gradient(to top,color-mix(in srgb,var(--ceu) 35%,transparent) var(--p),var(--card2) var(--p));font-size:11px;font-weight:600;color:var(--muted);display:grid;place-items:center}
+.mp .oc.hi{color:var(--ink)}
+.mp .fl{background:var(--card2);height:30px;border-top:1px solid var(--sep)}
+.mp .fl span{grid-column:1/span 12;position:sticky;left:0;font-size:12.5px;font-weight:600;color:var(--muted);padding:0 12px;line-height:30px;white-space:nowrap;width:max-content}
+.mp .row{height:46px;border-top:1px solid var(--sep)}
+.mp .rh{grid-column:1;grid-row:1;position:sticky;left:0;z-index:3;background:var(--card);border:0;border-right:1px solid var(--sep);font:inherit;color:var(--ink);text-align:left;padding:0 0 0 12px;cursor:pointer;display:flex;flex-direction:column;justify-content:center;line-height:1.1}
+.mp .rh b{font-size:16px}.mp .rh small{font-size:11px;color:var(--muted)}.mp .rh:hover{background:var(--card2)}
+.mp .rh .dt{position:absolute;right:8px;top:8px;width:7px;height:7px;border-radius:50%}.mp .dt.warn{background:var(--warn)}.mp .dt.bad{background:var(--bad)}
+.mp .c{grid-row:1;border:0;background:none;padding:0;margin:0;font:inherit;cursor:pointer;position:relative;border-left:1px solid color-mix(in srgb,var(--sep) 55%,transparent)}
+.mp .c.wk{background:color-mix(in srgb,var(--acc) 4%,transparent)}.mp .c.rm{background:color-mix(in srgb,var(--rom) 7%,transparent)}
+.mp .c.hj{background:color-mix(in srgb,var(--acc) 9%,transparent)}.mp .c.ps{background:color-mix(in srgb,var(--sep) 30%,transparent);cursor:default}
+.mp .c.na{background:repeating-linear-gradient(45deg,var(--card2) 0 5px,transparent 5px 10px);cursor:default}
+.mp button.c:hover::after{content:"+";position:absolute;inset:6px 3px;border-radius:9px;border:1.5px dashed var(--ceu);color:var(--ceu);display:grid;place-items:center;font-size:18px}
+.mp .c.rng::after,.mp .c.sel::after,.mp button.c.sel:hover::after,.mp button.c.rng:hover::after{content:"";position:absolute;inset:6px 0;background:color-mix(in srgb,var(--ceu) 28%,transparent)}
+.mp .c.sel::after,.mp button.c.sel:hover::after{content:"chega";inset:6px 3px;border-radius:9px;background:var(--acc);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;border:0}
+.mp .rna .rh b{color:var(--muted)}
+.bar{grid-row:1;z-index:2;margin:7px 1px;border:0;border-radius:10px;font:inherit;font-size:12.5px;font-weight:600;color:#fff;background:var(--ceu);text-align:left;padding:0 8px;cursor:pointer;position:relative;overflow:hidden;white-space:nowrap;min-width:0;box-shadow:0 1px 2px #0e1f3d26;animation:barIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--k),40) * 14ms);transform-origin:left;transition:filter .15s,transform .15s}
+.bar span{display:block;overflow:hidden;text-overflow:ellipsis}
+.bar:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.bar.h{background:var(--manto)}.bar.fz{background:var(--card2);color:var(--muted);box-shadow:none}
+.bar.atr{background:var(--bad)}
+.bar.chg{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ceu);animation:barIn .5s cubic-bezier(.2,.8,.2,1) both,pulse 2s 1s ease-in-out infinite}
+.bar.l{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}.bar.r{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+.bar .sd{right:5px;top:4px;box-shadow:none}
+@keyframes barIn{from{opacity:0;transform:scaleX(.3)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--card),0 0 0 6px color-mix(in srgb,var(--ceu) 40%,transparent)}}
+main.still .bar,main.still .mpk>div{animation:none}main.still .bar.chg{animation:pulse 2s ease-in-out infinite}
+.mpbar{position:fixed;left:50%;bottom:24px;transform:translate(-50%,140%);opacity:0;z-index:40;display:flex;align-items:center;gap:10px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid var(--sep);border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 12px 32px #0e1f3d33;pointer-events:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .25s;width:max-content;max-width:calc(100vw - 24px)}
+.mpbar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.mpbar div{min-width:0}.mpbar b{display:block;font-size:14px}.mpbar small{font-size:12.5px;color:var(--muted)}.mpbar .act{flex:none}
+@media(max-width:900px){.mpbar{bottom:calc(92px + env(safe-area-inset-bottom))}.mp{max-height:max(420px,calc(100dvh - 250px))}}
+@media(max-width:600px){.mp{--cw:54px;margin:0 -16px;border-radius:0}.mp .rh{padding-left:10px}.mpk{margin:0 -16px 14px;padding:0 16px 2px}.mpk>div{flex:0 0 auto;min-width:104px;padding:10px 14px}.mpk span{white-space:nowrap}.mpk b{font-size:22px}.mph{font-size:12.5px}.mpt{flex-wrap:nowrap;overflow-x:auto;margin-left:-16px;margin-right:-16px;padding:0 16px;scrollbar-width:none}.mpt>*{flex:none}.legend{gap:6px 14px}}
 .cal{border-collapse:separate;border-spacing:3px;font-size:12px;table-layout:fixed}
 .cal th,.cal td{padding:0;text-align:center;width:40px;min-width:40px;max-width:40px;font-weight:500;color:var(--muted)}
 .cal th.q{position:sticky;left:0;background:var(--bg);text-align:left;width:52px;max-width:none;font-size:14px;color:var(--ink);font-weight:600;z-index:1}
@@ -267,7 +323,7 @@ body.noscroll{overflow:hidden}
 const C=['quartos','hospedes','reservas','lancamentos','atividades','equipe','envios','recibos','config','funcionarios','pagamentos'];
 const SUPA_URL='https://wenznyaksdpaajbjoqhs.supabase.co',SUPA_KEY='sb_publishable_TzGSqaP1G_EdBOwN3z5I5A_1fT567gp';
 const S={};C.forEach(c=>S[c]={});
-let db=null,user=null,uidMe='',nomeMe='',funcao='',demoMode=false,route='inicio',busca='',fres='ativas',andar='todos',mDias=14,mesFin='',sheetOpen=false;
+let db=null,user=null,uidMe='',nomeMe='',funcao='',demoMode=false,route='inicio',busca='',fres='ativas',andar='todos',mDias=14,mIni='',mSel=null,mesFin='',sheetOpen=false;
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -345,7 +401,9 @@ function render(){
   if(sheetOpen||$('#app').classList.contains('hide'))return;
   if(route!=='mais'&&!pode(route))route=(PERM[funcao]||['inicio'])[0];
   const f=document.activeElement?.id,pos=document.activeElement?.selectionStart;
+  const ms=render.last===route&&$('#mpS')?[$('#mpS').scrollLeft,$('#mpS').scrollTop]:null;
   frame();$('#main').classList.toggle('still',render.last===route);render.last=route;$('#main').innerHTML=V[route]();
+  if(route==='mapa'){const e=$('#mpS');if(e&&ms){e.scrollLeft=ms[0];e.scrollTop=ms[1]}mapaMarca()}else mSel=null;
   if(f==='busca'){const e=$('#busca');e.focus();try{e.setSelectionRange(pos,pos)}catch(_){}}
 }
 const head=(t,sub,btn='')=>`<div class="head">${sub?`<p class="sub">${sub}</p>`:''}<h1>${t}</h1>${btn}</div>`;
@@ -369,15 +427,59 @@ function tilesPorAndar(qs){const g={};qs.forEach(q=>(g[andarDe(q)]=g[andarDe(q)]
 /* ---------- telas ---------- */
 const V={};
 V.mapa=()=>{
-  const dias=[...Array(mDias)].map((_,i)=>addD(hoje(),i)),sem=['dom','seg','ter','qua','qui','sex','sáb'];
-  const rows=filtraAndar(quartos()).map(q=>`<tr><th class="q">${esc(q.numero)}</th>${dias.map((d,i)=>{const r=noDia(q.id,d);
-   if(!r&&q.status==='indisponivel')return `<td><div class="na" title="Indisponível"></div></td>`;
-   if(!r)return `<td><div data-a="novaRes" data-q="${q.id}" data-d="${d}" aria-label="Reservar ${esc(q.numero)} em ${br(d)}"></div></td>`;
-   return `<td><div class="r ${r.status==='hospedado'||r.status==='finalizada'?'':'f'}" data-a="verRes" data-id="${r.id}" title="${esc(hosp(r.hospedeId).nome)}">${r.entrada===d||i===0?esc(hosp(r.hospedeId).nome.split(' ')[0]):''}</div></td>`}).join('')}</tr>`).join('');
-  return head('Mapa de ocupação','',nova)+`<div class="tools">${seg('dias',[['7','7 dias'],['14','14 dias'],['30','30 dias']],String(mDias))}${segAndar()}</div>
-  <div class="legend"><span><i style="background:var(--manto)"></i>Hospedado</span><span><i style="background:var(--ceu)"></i>Reservado</span><span><i style="background:var(--card);border:1px solid var(--sep)"></i>Livre: toque para reservar</span></div>
-  <div class="scroll"><table class="cal"><thead><tr><th class="q">Qto</th>${dias.map(d=>{const w=parse(d).getDay();return `<th class="${w===0||w===6?'wk':''}">${sem[w]}<br>${br(d)}</th>`}).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  if(!mIni)mIni=hoje();
+  const n=mDias,ini=mIni,dias=[...Array(n)].map((_,i)=>addD(ini,i)),fim=dias[n-1],ix=d=>noites(ini,d),H=hoje();
+  const sem=['dom','seg','ter','qua','qui','sex','sáb'],MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const dm=d=>Number(d.slice(8))+' '+MES[Number(d.slice(5,7))-1];
+  const venda=qtsVenda(),idsV=new Set(venda.map(q=>q.id));
+  const atrasa=r=>r.status==='hospedado'&&r.saida<H,fimDe=r=>atrasa(r)?addD(H,1):r.saida;
+  const rs=arr('reservas').filter(r=>r.status!=='cancelada'&&r.entrada<=fim&&fimDe(r)>=ini);
+  const ocD=d=>rs.filter(r=>idsV.has(r.quartoId)&&r.entrada<=d&&r.saida>d).length;
+  const at=arr('reservas').filter(r=>ativa(r)&&idsV.has(r.quartoId));
+  const ocH=at.filter(r=>r.entrada<=H&&r.saida>H).length,cheg=at.filter(r=>r.status==='confirmada'&&r.entrada===H).length,said=at.filter(r=>r.status==='hospedado'&&r.saida<=H).length;
+  const pH=venda.length?Math.round(ocH/venda.length*100):0;
+  const col=i=>`grid-column:${2+2*i}/span 2`;
+  const roms=romariasLista().filter(x=>x.ini<=fim&&x.fim>=ini);
+  let k=0;
+  const hd=`<div class="hd"><div class="cn" style="grid-row:1/${roms.length?5:4}">Quarto</div>
+   ${roms.map(x=>`<div class="rb" style="grid-row:1;grid-column:${2+2*Math.max(0,ix(x.ini))}/${2+2*(Math.min(n-1,ix(x.fim))+1)}" title="${esc(x.nome)}">${esc(x.nome)}</div>`).join('')}
+   ${dias.map((d,i)=>{const w=parse(d).getDay(),c=ocD(d),p=venda.length?Math.round(c/venda.length*100):0;
+     return `<div class="dh${w===0||w===6?' wk':''}${d===H?' hj':''}${romariaNoDia(d)?' rm':''}" style="${col(i)};grid-row:${roms.length?2:1}"><span>${d===H?'hoje':sem[w]}</span><b>${Number(d.slice(8))}</b>${i===0||d.slice(8)==='01'?`<em>${MES[Number(d.slice(5,7))-1]}</em>`:''}</div>
+     <div class="oc${p>=60?' hi':''}" style="${col(i)};grid-row:${roms.length?3:2};--p:${p}%" title="${c} de ${venda.length} quartos ocupados em ${br(d)}"><span>${c}</span></div>`}).join('')}</div>`;
+  const row=q=>{
+    const na=q.status==='indisponivel',dot=q.status==='limpeza'?'<i class="dt warn" title="Limpeza"></i>':q.status==='manutencao'?'<i class="dt bad" title="Manutenção"></i>':'';
+    const cells=dias.map((d,i)=>{const w=parse(d).getDay(),c=`c${w===0||w===6?' wk':''}${d===H?' hj':''}${romariaNoDia(d)?' rm':''}`;
+      return na||d<H?`<div class="${c}${na?' na':' ps'}" style="${col(i)}"></div>`:`<button class="${c}" data-a="mapSel" data-q="${q.id}" data-d="${d}" style="${col(i)}" aria-label="Quarto ${esc(q.numero)}, ${br(d)}"></button>`}).join('');
+    const bars=rs.filter(r=>r.quartoId===q.id).map(r=>{
+      const sf=fimDe(r),s=r.entrada>=ini?3+2*ix(r.entrada):2,e=sf<=fim?3+2*ix(sf):2+2*n,span=(e-s)/2;
+      const g=hosp(r.hospedeId),saldo=total(r)-(Number(r.pago)||0),pes=Number(r.hospedes)||0;
+      const st=r.status==='hospedado'?(atrasa(r)?'h atr':'h'):r.status==='finalizada'?'fz':(r.entrada===H?'cf chg':'cf');
+      const txt=span>=(n>14?2.5:1.5)?esc(g.nome.split(' ')[0])+(atrasa(r)&&span>=2.5?' · saída vencida':span>=(n>14?4:3)&&pes?` · ${pes}p`:''):'';
+      const tt=`${g.nome} · ${br(r.entrada)} a ${br(r.saida)}${pes?` · ${pes} pessoa(s)`:''} · ${STR[r.status][0]}${atrasa(r)?` · saída era ${br(r.saida)}`:''}${saldo>0&&r.status!=='finalizada'?` · falta ${brl(saldo)}`:''}`;
+      return `<button class="bar ${st}${r.entrada<ini?' l':''}${sf>fim?' r':''}" data-a="verRes" data-id="${r.id}" style="grid-column:${s}/${e};--k:${k++}" title="${esc(tt)}" aria-label="${esc(tt)}">${saldo>0&&r.status!=='finalizada'?'<i class="sd"></i>':''}<span>${txt}</span></button>`}).join('');
+    return `<div class="row${na?' rna':''}"><button class="rh" data-a="quarto" data-id="${q.id}"><b>${esc(q.numero)}</b><small>${na?'indisp.':(q.capacidade?q.capacidade+(Number(q.capacidade)?' p':''):'')}</small>${dot}</button>${cells}${bars}</div>`};
+  const qs=filtraAndar(quartos()),g={};qs.forEach(q=>(g[andarDe(q)]=g[andarDe(q)]||[]).push(q));
+  const corpo=Object.entries(g).map(([a,l])=>(andar==='todos'?`<div class="fl"><span>${nomeAndar(a)} · ${l.filter(q=>at.some(r=>r.quartoId===q.id&&r.entrada<=H&&r.saida>H)).length} de ${l.filter(q=>q.status!=='indisponivel').length} ocupados hoje</span></div>`:'')+l.map(row).join('')).join('')||'<p class="empty">Nenhum quarto cadastrado.</p>';
+  return head('Mapa de reservas','',nova)+`
+  <div class="mpk"><div class="hero"><span>Ocupação hoje</span><b>${pH}%</b><small>${ocH} de ${venda.length} quartos</small></div><div><span>Chegadas hoje</span><b>${cheg}</b></div><div><span>Saídas hoje</span><b>${said}</b></div><div><span>Livres hoje</span><b>${venda.length-ocH}</b></div></div>
+  <div class="tools mpt"><div class="mpnav"><button data-a="mapNav" data-v="p" aria-label="Voltar">‹</button><label class="mpdt" title="Ir para a data"><span>${dm(ini)} – ${dm(fim)}</span><input type="date" id="mIniI" value="${ini}" aria-label="Começar o mapa em"></label><button data-a="mapNav" data-v="n" aria-label="Avançar">›</button>${ini!==H?'<button data-a="mapNav" data-v="h" class="hjb">Hoje</button>':''}</div>${seg('dias',[['7','7 dias'],['14','14 dias'],['30','30 dias']],String(mDias))}${segAndar()}</div>
+  <div class="legend"><span><i style="background:var(--manto)"></i>Hospedado</span><span><i style="background:var(--ceu)"></i>Reservado</span><span><i style="background:var(--card2);border:1px solid var(--sep)"></i>Finalizado</span><span><i class="sdl"></i>Falta pagar</span>${roms.length?'<span><i style="background:var(--rom)"></i>Romaria</span>':''}</div>
+  <p class="mph">Toque no dia da chegada e depois no último dia da estadia para reservar.</p>
+  <div class="mp${n>14?' d30':n<=7?' d7':''}" id="mpS" style="--h:${2*n}">${hd}${corpo}</div>
+  <div class="mpbar" id="mpBar" role="status"></div>`;
 };
+function mapaMarca(){
+  document.querySelectorAll('.mp .c.sel,.mp .c.rng').forEach(e=>e.classList.remove('sel','rng'));const bar=$('#mpBar');if(!bar)return;
+  if(!mSel){bar.classList.remove('on');return}
+  const c=document.querySelector(`.mp .c[data-q="${mSel.q}"][data-d="${mSel.d}"]`);if(!c){mSel=null;bar.classList.remove('on');return}
+  c.classList.add('sel');const w=['dom','seg','ter','qua','qui','sex','sáb'][parse(mSel.d).getDay()];
+  bar.innerHTML=`<div><b>Quarto ${esc(qto(mSel.q).numero)} · chegada ${w} ${br(mSel.d)}</b><small>Agora toque no último dia da estadia</small></div><button class="act" data-a="mapUma">Só 1 noite</button><button class="act alt" data-a="mapX" aria-label="Cancelar">✕</button>`;bar.classList.add('on');
+}
+function mapaFaixa(d){
+  document.querySelectorAll('.mp .c.rng').forEach(e=>e.classList.remove('rng'));if(!mSel||!d||d<mSel.d)return;
+  if(conflito(mSel.q,mSel.d,addD(d,1)))return;
+  document.querySelectorAll(`.mp .c[data-q="${mSel.q}"]`).forEach(e=>{if(e.dataset.d>mSel.d&&e.dataset.d<=d)e.classList.add('rng')});
+}
 V.reservas=()=>{
   const d=hoje();let rs=arr('reservas');
   const F={ativas:ativa,hoje:r=>(r.status==='confirmada'&&r.entrada===d)||(r.status==='hospedado'&&r.saida===d),futuras:r=>r.status==='confirmada'&&r.entrada>d,hospedados:r=>r.status==='hospedado',finalizadas:r=>r.status==='finalizada',canceladas:r=>r.status==='cancelada'};
@@ -716,7 +818,7 @@ function verRes(id){
 }
 function formRes(id,pre={}){
   const r=id?S.reservas[id]:null;
-  const st={ent:r?r.entrada:(pre.d||hoje()),sai:r?r.saida:addD(pre.d||hoje(),1),pes:r?(Number(r.hospedes)||1):2,
+  const st={ent:r?r.entrada:(pre.d||hoje()),sai:r?r.saida:(pre.s||addD(pre.d||hoje(),1)),pes:r?(Number(r.hospedes)||1):2,
     rooms:new Set(r?[r.quartoId]:(pre.q?[pre.q]:[])),hid:r?r.hospedeId:(pre.h||''),novo:false,q:'',pago:r?Number(r.pago)||0:0,obs:r?r.obs||'':'',
     diaria:r?String(r.diaria??''):'',multi:!id};
   const qd=q=>Number(st.diaria)>0&&(id||st.rooms.size===1)?Number(st.diaria):Number(q.diaria)||0;
@@ -870,6 +972,14 @@ const confirmaDel=(c,t)=>b=>{if(b.dataset.ok&&Date.now()-b.dataset.ok>600){const
 ACT.delHosp=b=>{if(arr('reservas').some(r=>r.hospedeId===b.dataset.id&&ativa(r)))return toast('Esse hóspede tem reserva ativa.');confirmaDel('hospedes',n=>'Excluiu o hóspede '+n.nome)(b)};
 ACT.delQto=b=>{if(arr('reservas').some(r=>r.quartoId===b.dataset.id&&ativa(r)))return toast('Esse quarto tem reserva ativa.');confirmaDel('quartos',n=>'Excluiu o quarto '+n.numero)(b)};
 ACT.verLembrete=b=>verLembrete(b.dataset.id);
+ACT.mapSel=b=>{const q=b.dataset.q,d=b.dataset.d;
+  if(mSel&&mSel.q===q&&d>=mSel.d){const s=addD(d,1);if(conflito(q,mSel.d,s)){toast('Já tem reserva no meio desse período');return}const p={q,d:mSel.d,s};mSel=null;mapaMarca();formRes(null,p);return}
+  mSel={q,d};mapaMarca();if(navigator.vibrate)navigator.vibrate(8)};
+ACT.mapUma=()=>{if(!mSel)return;const p={q:mSel.q,d:mSel.d};mSel=null;mapaMarca();formRes(null,p)};
+ACT.mapX=()=>{mSel=null;mapaMarca()};
+ACT.mapNav=b=>{const v=b.dataset.v,st=mDias>14?14:7;mIni=v==='h'?hoje():addD(mIni||hoje(),v==='n'?st:-st);mSel=null;render.last=null;render();const e=$('#mpS');if(e){e.scrollLeft=0}};
+document.addEventListener('mouseover',e=>{if(!mSel)return;const c=e.target.closest('.mp .c[data-q]');mapaFaixa(c&&c.dataset.q===mSel.q?c.dataset.d:null)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mSel&&!sheetOpen){mSel=null;mapaMarca()}});
 ACT.novoRecibo=()=>formRecibo();ACT.verRecibo=b=>verRecibo(b.dataset.id);ACT.imprimirRecibo=b=>imprimirRecibo(b.dataset.id);ACT.emitente=()=>editarEmitente();
 ACT.emitirRes=b=>{const r=S.reservas[b.dataset.id];formRecibo({hospedeId:r.hospedeId,reservaId:b.dataset.id,valor:Number(r.pago)>0?Number(r.pago):total(r),referente:referenteRes(r)})};
 ACT.zapRecibo=b=>{const r=S.recibos[b.dataset.id],g=S.hospedes[r.hospedeId];const t=`Olá, ${primeiroNome(r.nome)}! Segue o seu recibo do ${hotel().nome}:\n\nRecibo nº ${numRec(r.numero)}\nValor: ${brl(r.valor)} (${porExtenso(r.valor)})\nReferente a: ${r.referente}\nPagamento: ${r.forma} em ${br(r.data)}/${r.data.slice(0,4)}\n\nObrigado pela preferência! 🙏`;window.open(`https://wa.me/${fone(g.telefone)}?text=${encodeURIComponent(t)}`,'_blank','noopener')};
@@ -892,7 +1002,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
   ACT[a](b);return}
   const s=e.target.closest('[data-seg]');if(s){const v=s.dataset.v;({fres:()=>fres=v,andar:()=>andar=v,dias:()=>mDias=Number(v)})[s.dataset.seg]();render()}});
 document.addEventListener('input',e=>{if(e.target.id==='busca'){busca=e.target.value;render()}});
-document.addEventListener('change',e=>{if(e.target.id==='mes'){mesFin=e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='mes'){mesFin=e.target.value;render()}if(e.target.id==='mIniI'&&e.target.value){mIni=e.target.value;mSel=null;render.last=null;render()}});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);route=V[h]?h:'inicio';busca='';if(sheetOpen)fechar();render();scrollTo(0,0)});
 
 /* ---------- acesso ---------- */
