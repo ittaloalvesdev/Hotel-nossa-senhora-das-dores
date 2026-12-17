@@ -146,3 +146,16 @@ create policy config_ver on public.config for select to authenticated using (pub
 create policy config_criar on public.config for insert to authenticated with check (public.minha_funcao() = 'gerente');
 create policy config_mudar on public.config for update to authenticated using (public.minha_funcao() = 'gerente') with check (public.minha_funcao() = 'gerente');
 alter publication supabase_realtime add table public.recibos, public.config;
+
+-- RH: funcionários e pagamentos (somente gerência)
+do $$
+declare t text;
+begin
+  foreach t in array array['funcionarios','pagamentos'] loop
+    execute format('create table if not exists public.%I (id text primary key, data jsonb not null, atualizado timestamptz not null default now(), atualizado_por uuid default auth.uid())', t);
+    execute format('alter table public.%I enable row level security', t);
+    execute format('create policy %I on public.%I for all to authenticated using (public.minha_funcao() = ''gerente'') with check (public.minha_funcao() = ''gerente'')', t || '_gerencia', t);
+  end loop;
+end $$;
+alter publication supabase_realtime add table public.funcionarios, public.pagamentos;
+-- Capacidades reais dos quartos aplicadas em 17/12/2026 (quarto 1 indisponível)
