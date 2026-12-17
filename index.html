@@ -290,6 +290,9 @@ input[type=date],input[type=month],input[type=time]{-webkit-appearance:none;appe
 .fg label>span{flex:none;min-width:96px;max-width:46%;color:var(--ink)}
 .fg input,.fg select,.fg textarea{flex:1;border:0;background:none;outline:0;min-height:48px;text-align:right;color:var(--ink)}
 .fg select{text-align-last:right;cursor:pointer}
+.zapb{display:flex;align-items:center;justify-content:center;gap:8px}.big.zapb,#shB .big.zapb{background:#1f8a4c;color:#fff}#shB .big.zapb.done{background:var(--card2);color:var(--ok)}.zapb .i{width:20px;height:20px}
+.act.zapb{background:#1f8a4c;color:#fff}.act.zapb.alt{background:var(--card2);color:var(--ok)}.act.zapb .i{display:none}
+.ini.lr{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.ini.lr b{font-size:17px}.ini.lr small{font-size:9.5px;font-weight:600}.ini.lr.urg{background:#f5b70033;color:var(--warn)}
 .fg input::placeholder,.fg textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 .fg label:focus-within{background:color-mix(in srgb,var(--acc) 6%,transparent)}
 .fg label:focus-within>span{color:var(--acc)}
@@ -360,6 +363,7 @@ const FUN={gerente:'Gerente',recepcao:'Recepção',governanca:'Governança'};
 
 const I=p=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const IC={
+ zap:'<path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.8z"/><path d="M9.5 9.2c.3 1.7 1.7 3.6 3.6 4.4l1.1-1 1.6.8c-.2 1-1 1.6-2 1.5-3-.4-5.3-2.8-5.7-5.7-.1-1 .5-1.8 1.5-2l.8 1.6z"/>',
  inicio:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
  mapa:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M13 17h4"/>',
  reservas:'<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6M9 16h3"/>',
@@ -592,15 +596,17 @@ function destinatarios(e){
 const enviado=(e,hid)=>S.envios[`${e.id}-${hid}`];
 const textoMsg=(t,e,nome)=>t.replaceAll('{nome}',nome).replaceAll('{evento}',e.titulo).replaceAll('{datas}',faixaTx(e.ini,e.fim)).replaceAll('{ano}',String(e.ano||''));
 const quando=e=>{const n=diasAte(e.ini);return n<=0?(e.ini===e.fim?'Hoje':'Acontecendo agora'):n===1?'Amanhã':`Em ${n} dias`};
-const lembretesUrgentes=()=>eventos().filter(e=>diasAte(e.ini)<=7&&destinatarios(e).some(g=>!enviado(e,g.id)&&!g.jaReservou)).length;
+const lembretesUrgentes=()=>eventos().filter(e=>diasAte(e.ini)<=7&&destinatarios(e).some(g=>!enviado(e,g.id)&&!g.jaReservou)).length+arr('reservas').filter(r=>r.status==='confirmada'&&r.entrada>=hoje()&&r.entrada<=addD(hoje(),3)&&!S.envios[`res-${r.id}-${r.entrada}`]&&fone(hosp(r.hospedeId).telefone)).length;
 function cardEvento(e){
   const ds=destinatarios(e),ok=ds.filter(g=>enviado(e,g.id)).length,alvo=ds.filter(g=>!g.jaReservou).length;
   const tag={romaria:'Romaria',aniversario:'Aniversário',natal:'Data festiva',anonovo:'Data festiva',pascoa:'Data festiva'}[e.tipo];
   return `<div class="rowi" role="button" tabindex="0" data-a="verLembrete" data-id="${esc(e.id)}"><div class="ini" style="font-size:12px;line-height:1.05;text-align:center">${esc(dtx(e.ini)).replace(' ','<br>')}</div><div class="t"><b>${esc(e.titulo)}</b><small>${esc(tag)} · ${esc(faixaTx(e.ini,e.fim))} · ${esc(quando(e))}</small></div><span class="pill ${alvo&&ok>=alvo?'ok':''}">${ds.length?`${ok}/${alvo} enviadas`:'Sem contatos'}</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`;
 }
+const resChegando=()=>arr('reservas').filter(r=>r.status==='confirmada'&&r.entrada>=hoje()&&r.entrada<=addD(hoje(),10)&&(!r.grupo||!arr('reservas').some(x=>x.grupo===r.grupo&&x.status==='confirmada'&&(x.entrada<r.entrada||(x.entrada===r.entrada&&x.id<r.id))))).sort((a,b)=>a.entrada.localeCompare(b.entrada));
 V.lembretes=()=>{
+  const rc=resChegando(),blocoRes=`<p class="gh"><span>Reservas chegando</span><span>próximos 10 dias</span></p><div class="group" style="margin-bottom:22px">${rc.map(r=>{const g=hosp(r.hospedeId),e=envRes(r),n=noites(hoje(),r.entrada);return `<div class="rowi"><div class="ini lr${n<=1?' urg':''}">${n?`<b>${n}</b><small>${n===1?'dia':'dias'}</small>`:'<b style="font-size:12px">hoje</b>'}</div><div class="t" role="button" tabindex="0" data-a="verRes" data-id="${r.id}"><b>${esc(g.nome)}</b><small>${esc(faltaTx(r.entrada))} · ${SEMx[parse(r.entrada).getDay()].slice(0,3)} ${br(r.entrada)} · quarto ${esc(qto(r.quartoId).numero)}${e?` · lembrado ${br(e.quando.slice(0,10))}`:''}</small></div>${btnLembRes(r,'act'+(e?' alt':''))}</div>`}).join('')||'<p class="empty">Nenhuma reserva chegando nos próximos 10 dias.</p>'}</div>`;
   const ev=eventos(),grupos=[['Romarias chegando',ev.filter(e=>e.tipo==='romaria')],['Aniversários',ev.filter(e=>e.tipo==='aniversario')],['Datas festivas',ev.filter(e=>['natal','anonovo','pascoa'].includes(e.tipo))]];
-  return head('Lembretes','Mensagens prontas para enviar aos hóspedes')+grupos.map(([t,l])=>`<p class="gh">${t}</p><div class="group" style="margin-bottom:22px">${l.map(cardEvento).join('')||`<p class="empty">${t==='Aniversários'?'Nenhum aniversário nos próximos 7 dias. Cadastre a data de nascimento dos hóspedes para receber este lembrete.':'Nada nos próximos dias.'}</p>`}</div>`).join('')+
+  return head('Lembretes','Mensagens prontas para enviar aos hóspedes')+blocoRes+grupos.map(([t,l])=>`<p class="gh">${t}</p><div class="group" style="margin-bottom:22px">${l.map(cardEvento).join('')||`<p class="empty">${t==='Aniversários'?'Nenhum aniversário nos próximos 7 dias. Cadastre a data de nascimento dos hóspedes para receber este lembrete.':'Nada nos próximos dias.'}</p>`}</div>`).join('')+
   `<p class="note">As romarias aparecem 30 dias antes; Natal, Ano Novo e Páscoa, de 7 a 10 dias antes; aniversários, 7 dias antes. A mensagem vai para quem já se hospedou e tem telefone. Quem já tem reserva para a romaria aparece marcado.</p>`;
 };
 let evAtual=null;
@@ -616,6 +622,21 @@ function verLembrete(id){
 /* ---------- recibos ---------- */
 const HOTEL_PADRAO={nome:'Hotel Nossa Senhora das Dores',cnpj:'',endereco:'Rua Padre Cícero, 56 - Centro, Juazeiro do Norte - CE',telefone:'(88) 99633-1994',cidade:'Juazeiro do Norte'};
 const hotel=()=>({...HOTEL_PADRAO,...(S.config.hotel||{})});
+const SEMx=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const faltaTx=d=>{const n=noites(hoje(),d);return d<hoje()?'já passou':n===0?'é hoje':n===1?'é amanhã':`faltam ${n} dias`};
+const envRes=r=>S.envios[`res-${r.id}-${r.entrada}`];
+function msgReserva(r){
+  const g=hosp(r.hospedeId),irm=r.grupo?arr('reservas').filter(x=>x.grupo===r.grupo&&x.status!=='cancelada'):[r];
+  const qs=irm.map(x=>qto(x.quartoId).numero).sort((a,b)=>String(a).localeCompare(String(b),'pt',{numeric:true}));
+  const pes=irm.reduce((s,x)=>s+(Number(x.hospedes)||0),0),falta=irm.reduce((s,x)=>s+Math.max(0,total(x)-(Number(x.pago)||0)),0),n=noites(r.entrada,r.saida);
+  const rom=romariasLista().find(x=>x.ini<r.saida&&x.fim>=r.entrada),dd=d=>`${SEMx[parse(d).getDay()]}, ${br(d)}`,ft=faltaTx(r.entrada);
+  return `Olá, ${primeiroNome(g.nome)}! 🙏\nPassando para lembrar da sua reserva no ${hotel().nome}: ${ft==='é hoje'?'a sua chegada é *hoje*':ft==='é amanhã'?'a sua chegada é *amanhã*':`*${ft}* para a sua chegada`}!\n\n🗓️ Chegada: ${dd(r.entrada)}\n🗓️ Saída: ${dd(r.saida)} (${n} noite${n===1?'':'s'})\n🛏️ ${qs.length>1?'Quartos '+qs.slice(0,-1).join(', ')+' e '+qs.slice(-1):'Quarto '+qs[0]}${pes?` · ${pes} pessoa${pes===1?'':'s'}`:''}\n${falta>0?`💰 Falta pagar: ${brl(falta)}`:'✅ Pagamento completo'}\n📍 ${hotel().endereco}${rom?`\n\nVocê vem na ${rom.nome}. Que seja uma romaria abençoada!`:''}\n\nSe tiver qualquer dúvida ou mudança, é só responder aqui. Te esperamos!`;
+}
+function btnLembRes(r,cls='big alt'){
+  const g=hosp(r.hospedeId),e=envRes(r);if(r.status!=='confirmada')return'';
+  if(!fone(g.telefone))return `<button type="button" class="${cls}" disabled style="opacity:.5">Lembrar no WhatsApp (sem telefone)</button>`;
+  return `<button type="button" class="${cls} zapb" data-a="lembRes" data-id="${r.id}">${I(IC.zap||'')}${cls.includes('act')?(e?'Reenviar':'Lembrar'):`${e?'Lembrar de novo':'Lembrar no WhatsApp'} · ${faltaTx(r.entrada)}`}</button>${e&&!cls.includes('act')?`<p class="note" style="margin:-10px 4px 0;text-align:center">Último lembrete enviado em ${br(e.quando.slice(0,10))}</p>`:''}`;
+}
 const FORMAS=['Pix','Dinheiro','Cartão de débito','Cartão de crédito','Transferência'];
 function porExtenso(v){
   const U=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
@@ -822,7 +843,7 @@ function verRes(id){
   const r=S.reservas[id],h=hosp(r.hospedeId),q=qto(r.quartoId),t=total(r),falta=t-(Number(r.pago)||0);
   sheet('Reserva',`<div class="det"><small>Quarto ${esc(q.numero)} · ${esc(q.tipo)}</small><h2>${esc(h.nome)}</h2><small>${esc([h.telefone,h.cidade].filter(Boolean).join(' · '))}</small><span class="pill ${STR[r.status][1]}" style="justify-self:start;margin-top:6px">${STR[r.status][0]}</span></div>
   <div class="calc">${br(r.entrada)} a ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s) · ${r.hospedes||1} pessoa(s)<b>${brl(t)}</b>${falta>0?`A receber ${brl(falta)}`:'Pago'}${r.obs?`<br><small style="color:var(--muted)">${esc(r.obs)}</small>`:''}</div>
-  ${r.status==='confirmada'?`<button type="button" class="big" data-a="checkin" data-id="${id}">Fazer check-in</button>`:''}${r.status==='hospedado'?`<button type="button" class="big" data-a="checkout" data-id="${id}">Fazer check-out</button>`:''}
+  ${btnLembRes(r)}${r.status==='confirmada'?`<button type="button" class="big" data-a="checkin" data-id="${id}">Fazer check-in</button>`:''}${r.status==='hospedado'?`<button type="button" class="big" data-a="checkout" data-id="${id}">Fazer check-out</button>`:''}
   ${r.status!=='finalizada'?`<button type="button" class="big alt" data-a="editRes" data-id="${id}">Editar reserva</button>`:''}
   ${r.status!=='cancelada'&&pode('recibos')?`<button type="button" class="big alt" data-a="emitirRes" data-id="${id}">Emitir recibo</button>`:''}
   ${r.status==='confirmada'?btnDel('cancelar',id,'Cancelar reserva'):''}`,null);
@@ -983,6 +1004,11 @@ const confirmaDel=(c,t)=>b=>{if(b.dataset.ok&&Date.now()-b.dataset.ok>600){const
 ACT.delHosp=b=>{if(arr('reservas').some(r=>r.hospedeId===b.dataset.id&&ativa(r)))return toast('Esse hóspede tem reserva ativa.');confirmaDel('hospedes',n=>'Excluiu o hóspede '+n.nome)(b)};
 ACT.delQto=b=>{if(arr('reservas').some(r=>r.quartoId===b.dataset.id&&ativa(r)))return toast('Esse quarto tem reserva ativa.');confirmaDel('quartos',n=>'Excluiu o quarto '+n.numero)(b)};
 ACT.verLembrete=b=>verLembrete(b.dataset.id);
+ACT.lembRes=b=>{const r={id:b.dataset.id,...S.reservas[b.dataset.id]},g=hosp(r.hospedeId),f=fone(g.telefone);if(!f)return toast('Esse hóspede não tem telefone');
+  window.open(`https://wa.me/${f}?text=${encodeURIComponent(msgReserva(r))}`,'_blank','noopener');
+  const id=`res-${r.id}-${r.entrada}`,novo=!S.envios[id];S.envios[id]={evento:'reserva',reservaId:r.id,hospedeId:r.hospedeId,quando:agora(),por:uidMe};
+  if(db)(novo?db.from('envios').insert({id,data:S.envios[id]}):db.from('envios').update({data:S.envios[id]}).eq('id',id)).then(()=>{});
+  log(`Lembrou ${g.nome} da reserva (${faltaTx(r.entrada)})`);b.classList.add('done');if(b.classList.contains('act'))b.textContent='Reenviar';else b.innerHTML=`${I(IC.zap||'')}Lembrete enviado ✓`};
 ACT.mapSel=b=>{const q=b.dataset.q,d=b.dataset.d;
   if(mSel&&mSel.q===q&&d>=mSel.d){const s=addD(d,1);if(conflito(q,mSel.d,s)){toast('Já tem reserva no meio desse período');return}const p={q,d:mSel.d,s};mSel=null;mapaMarca();formRes(null,p);return}
   mSel={q,d};mapaMarca();if(navigator.vibrate)navigator.vibrate(8)};
