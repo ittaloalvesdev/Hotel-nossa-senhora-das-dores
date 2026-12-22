@@ -620,7 +620,7 @@ function verLembrete(id){
 }
 
 /* ---------- recibos ---------- */
-const HOTEL_PADRAO={nome:'Hotel Nossa Senhora das Dores',cnpj:'',endereco:'Rua Padre Cícero, 56 - Centro, Juazeiro do Norte - CE',telefone:'(88) 99633-1994',cidade:'Juazeiro do Norte'};
+const HOTEL_PADRAO={nome:'Hotel Nossa Senhora das Dores',cnpj:'',endereco:'Rua Padre Cícero, 56 - Centro, Juazeiro do Norte - CE',telefone:'(88) 99615-1619',cidade:'Juazeiro do Norte'};
 const hotel=()=>({...HOTEL_PADRAO,...(S.config.hotel||{})});
 const SEMx=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const faltaTx=d=>{const n=noites(hoje(),d);return d<hoje()?'já passou':n===0?'é hoje':n===1?'é amanhã':`faltam ${n} dias`};
