@@ -159,3 +159,6 @@ begin
 end $$;
 alter publication supabase_realtime add table public.funcionarios, public.pagamentos;
 -- Capacidades reais dos quartos aplicadas em 17/12/2026 (quarto 1 indisponível)
+
+-- Cadastros enviados pelo cliente em /cadastro: ver a migração "cadastros_pelo_link" no Supabase.
+-- Tabela public.cadastros (leitura e exclusão: gerente e recepção) e função public.receber_cadastro(jsonb), única porta de entrada do público.

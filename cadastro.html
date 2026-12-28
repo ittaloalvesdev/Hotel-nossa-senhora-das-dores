@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cadastro · Hotel Nossa Senhora das Dores</title>
+<meta name="description" content="Preencha seus dados para reservar no Hotel Nossa Senhora das Dores, em Juazeiro do Norte.">
+<meta property="og:title" content="Cadastro para reserva">
+<meta property="og:description" content="Hotel Nossa Senhora das Dores, Juazeiro do Norte. Leva um minuto.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b3f8b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font:18px/1.45 "Source Sans 3",system-ui,sans-serif;color:#0e1f3d;background:#f2f6fc;min-height:100vh}
+header{background:linear-gradient(#c9ddf5,#f2f6fc);padding:32px 20px 8px;text-align:center}
+header svg{width:72px;height:72px}h1{font:400 30px/1.15 Marcellus,Georgia,serif;color:#1b3f8b;margin-top:8px;text-wrap:balance}
+header p{color:#33496f;margin-top:8px}
+main{max-width:520px;margin:0 auto;padding:16px 20px calc(48px + env(safe-area-inset-bottom))}
+form{display:grid;gap:18px}fieldset{border:0;padding:20px;background:#fff;border-radius:18px;display:grid;gap:16px;min-width:0}
+legend{float:left;width:100%;font:400 22px/1.2 Marcellus,Georgia,serif;color:#1b3f8b;padding:0}
+label{display:grid;gap:6px;font-weight:600;min-width:0}label small{font-weight:400;color:#4f6283}
+input,textarea{font:inherit;font-weight:400;color:inherit;width:100%;min-width:0;min-height:54px;padding:12px 14px;border:1.5px solid #b9c9e0;border-radius:12px;background:#fff;-webkit-appearance:none;appearance:none}
+textarea{min-height:88px;resize:vertical}input:focus,textarea:focus{outline:3px solid #4a86c566;border-color:#1b3f8b}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:380px){.dois{grid-template-columns:1fr}}
+.qt{display:flex;align-items:center;gap:12px}.qt button{width:56px;min-height:56px;padding:0;border-radius:50%;font-size:28px;background:#e4edf9;color:#1b3f8b}.qt output{flex:1;text-align:center;font-size:22px;font-weight:700}
+button,.bt{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:58px;padding:12px 18px;background:#1b3f8b;color:#fff;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;width:100%}
+button:disabled{opacity:.6}.zap{background:#1a7a42}
+.erro{color:#b3261e;font-weight:600}.erro:empty{display:none}.priv{font-size:15px;color:#4f6283}
+.site{position:absolute;left:-9999px}.fim{background:#fff;border-radius:18px;padding:28px 22px;display:grid;gap:14px;text-align:center}.fim h2{font:400 28px/1.2 Marcellus,Georgia,serif;color:#1b3f8b}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#1B3F8B"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#fff"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#fff"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#DCE9F7"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#DCE9F7"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/></svg>
+<h1>Hotel Nossa Senhora das Dores</h1><p id="sub">Preencha seus dados para a gente preparar a sua reserva.</p></header>
+<main>
+<form id="f" novalidate>
+<fieldset><legend>Seus dados</legend>
+<label>Nome completo<input name="nome" autocomplete="name" maxlength="120" required></label>
+<label>WhatsApp com DDD<input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(88) 90000-0000" maxlength="20" required></label>
+<label>Cidade e estado<input name="cidade" placeholder="Ex.: Petrolina/PE" maxlength="80"></label>
+<label>CPF <small>Opcional. Sai no seu recibo.</small><input name="documento" inputmode="numeric" maxlength="18"></label>
+<label>Data de nascimento <small>Opcional</small><input name="nascimento" type="date"></label>
+</fieldset>
+<fieldset><legend>Sua viagem</legend>
+<div class="dois"><label>Chegada<input name="entrada" type="date" required></label><label>Saída<input name="saida" type="date" required></label></div>
+<div><p id="lp" style="font-weight:600;margin-bottom:6px">Quantas pessoas?</p><div class="qt" role="group" aria-labelledby="lp"><button type="button" id="menos" aria-label="Uma pessoa a menos">−</button><output id="np" aria-live="polite">2 pessoas</output><button type="button" id="mais" aria-label="Uma pessoa a mais">+</button></div></div>
+<label>Algum pedido? <small>Crianças, dificuldade com escada, grupo ou caravana.</small><textarea name="obs" maxlength="400"></textarea></label>
+</fieldset>
+<input class="site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="erro" id="e" role="alert"></p>
+<button id="b">Enviar cadastro</button>
+<p class="priv">Seus dados são usados só pelo hotel, para a sua reserva. Para corrigir ou apagar, fale com a gente no WhatsApp. Não pedimos senha nem dados de cartão.</p>
+</form>
+<section class="fim" id="ok" hidden tabindex="-1"><h2>Cadastro enviado!</h2><p>O hotel vai conferir os quartos e confirmar com você. <b>A reserva ainda não está garantida.</b></p><a class="bt zap" id="z" target="_blank" rel="noopener">Avisar o hotel no WhatsApp</a></section>
+</main>
+<script>
+const U='https://wenznyaksdpaajbjoqhs.supabase.co/rest/v1/rpc/receber_cadastro',K='sb_publishable_TzGSqaP1G_EdBOwN3z5I5A_1fT567gp',$=i=>document.getElementById(i),f=$('f');let p=2;
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),mais1=s=>{const[a,m,d]=s.split('-').map(Number);return ymd(new Date(a,m-1,d+1))},br=s=>s.split('-').reverse().join('/');
+f.entrada.min=ymd(new Date());f.saida.min=mais1(f.entrada.min);f.nascimento.max=f.entrada.min;
+f.entrada.onchange=()=>{if(!f.entrada.value)return;f.saida.min=mais1(f.entrada.value);if(f.saida.value&&f.saida.value<=f.entrada.value)f.saida.value=f.saida.min};
+const pes=n=>{p=Math.max(1,Math.min(200,p+n));$('np').textContent=p+(p===1?' pessoa':' pessoas')};$('menos').onclick=()=>pes(-1);$('mais').onclick=()=>pes(1);
+const falha=(t,c)=>{$('e').textContent=t;if(c)c.focus();return false};
+f.onsubmit=async ev=>{ev.preventDefault();$('e').textContent='';const d=Object.fromEntries(new FormData(f)),tel=d.telefone.replace(/\D/g,'');
+  if(d.nome.trim().length<3)return falha('Escreva o seu nome completo.',f.nome);
+  if(tel.length<10||tel.length>13)return falha('Confira o WhatsApp: precisa do DDD e do número.',f.telefone);
+  if(!d.entrada||d.entrada<ymd(new Date()))return falha('Escolha a data de chegada.',f.entrada);
+  if(!d.saida||d.saida<=d.entrada)return falha('A saída precisa ser depois da chegada.',f.saida);
+  d.pessoas=String(p);const b=$('b');b.disabled=true;b.textContent='Enviando…';
+  try{const r=await fetch(U,{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({d})});if(!r.ok)throw 0;
+    $('z').href='https://wa.me/5588996151619?text='+encodeURIComponent(`Olá! Sou ${d.nome.trim()} e acabei de preencher o cadastro.\nChegada: ${br(d.entrada)}\nSaída: ${br(d.saida)}\nPessoas: ${p}`);
+    f.hidden=true;$('sub').hidden=true;$('ok').hidden=false;$('ok').focus();scrollTo(0,0)
+  }catch(_){falha('Não foi possível enviar. Confira a internet e tente de novo, ou fale com a gente: (88) 99615-1619.')}
+  b.disabled=false;b.textContent='Enviar cadastro'};
+</script>
+</body>
+</html>
