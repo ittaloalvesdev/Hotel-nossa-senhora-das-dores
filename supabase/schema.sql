@@ -160,5 +160,91 @@ end $$;
 alter publication supabase_realtime add table public.funcionarios, public.pagamentos;
 -- Capacidades reais dos quartos aplicadas em 17/12/2026 (quarto 1 indisponível)
 
--- Cadastros enviados pelo cliente em /cadastro: ver a migração "cadastros_pelo_link" no Supabase.
--- Tabela public.cadastros (leitura e exclusão: gerente e recepção) e função public.receber_cadastro(jsonb), única porta de entrada do público.
+-- Cadastros enviados pelo cliente em /checkin: ver a migração "cadastros_pelo_link" no Supabase.
+-- Valores mostrados no formulário público
+create or replace function public.valores_publicos() returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('pessoa',coalesce((select nullif(data->>'valorPessoa','')::numeric from public.config where id='hotel'),70),
+    'sinal',coalesce((select nullif(data->>'sinal','')::numeric from public.config where id='hotel'),30));
+$$;
+
+-- Check-in online: o cliente (sem login) envia os dados e a reserva entra direto na plataforma, sem sinal pago.
+-- Já tem reserva nessas datas (mesmo telefone): só completa o cadastro. Sem vaga ou grupo grande: cai em cadastros para o hotel resolver.
+create or replace function public.fazer_checkin(d jsonb) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_nome text := btrim(regexp_replace(coalesce(d->>'nome',''),'\s+',' ','g')); v_tel text := regexp_replace(coalesce(d->>'telefone',''),'\D','','g');
+  v_doc text := left(regexp_replace(coalesce(d->>'documento',''),'[^0-9A-Za-z]','','g'),20); v_cid text := left(btrim(coalesce(d->>'cidade','')),80);
+  v_nas text := coalesce(d->>'nascimento',''); v_obs text := left(btrim(coalesce(d->>'obs','')),400); v_ter boolean := coalesce(d->>'terreo','')<>'';
+  v_ent date; v_sai date; v_pes int; v_hoje date := (now() at time zone 'America/Fortaleza')::date; v_agora text := to_char(now() at time zone 'America/Fortaleza','YYYY-MM-DD"T"HH24:MI:SS');
+  v_val jsonb := public.valores_publicos(); v_pp numeric; v_hid text; v_h jsonb; v_novo jsonb; v_n int; v_ids text[] := '{}'; v_ps int[] := '{}'; v_resta int; q record; v_grupo text; i int; v_total numeric; v_sinal numeric; v_nums text[] := '{}'; v_fora boolean := false;
+begin
+  if coalesce(d->>'site','') <> '' then return jsonb_build_object('tipo','analise'); end if;
+  if length(v_nome) not between 3 and 120 then raise exception 'nome'; end if;
+  if length(v_tel) not between 10 and 13 then raise exception 'telefone'; end if;
+  if length(v_tel) in (12,13) and left(v_tel,2)='55' then v_tel := substr(v_tel,3); end if;
+  begin v_ent := (d->>'entrada')::date; v_sai := (d->>'saida')::date; exception when others then raise exception 'datas'; end;
+  if v_ent is null or v_sai is null or v_ent < v_hoje or v_sai <= v_ent or v_sai > v_ent + 60 or v_ent > v_hoje + 550 then raise exception 'datas'; end if;
+  if v_nas !~ '^(19|20)\d{2}-\d{2}-\d{2}$' then v_nas := ''; end if;
+  if coalesce(d->>'pessoas','') !~ '^\d{1,3}$' then raise exception 'pessoas'; end if;
+  v_pes := greatest(1,least(200,(d->>'pessoas')::int)); v_n := v_sai - v_ent; v_pp := (v_val->>'pessoa')::numeric;
+  if v_ter then v_obs := btrim('Pediu quarto no térreo. '||v_obs); end if;
+
+  perform pg_advisory_xact_lock(560088);
+  if (select count(*) from public.atividades where atualizado > now() - interval '1 hour' and data->>'nome'='Link de check-in')
+     + (select count(*) from public.cadastros where atualizado > now() - interval '1 hour') >= 60 then raise exception 'limite'; end if;
+
+  -- já tem reserva nessas datas?
+  select r.data->>'hospedeId' into v_hid from public.reservas r join public.hospedes h on h.id = r.data->>'hospedeId'
+   where r.data->>'status' in ('confirmada','hospedado') and (r.data->>'entrada') < v_sai::text and (r.data->>'saida') > v_ent::text
+     and regexp_replace(regexp_replace(coalesce(h.data->>'telefone',''),'\D','','g'),'^55(?=\d{10,11}$)','') = v_tel limit 1;
+  v_novo := jsonb_build_object('nome',v_nome,'telefone',v_tel,'documento',v_doc,'nascimento',v_nas,'cidade',v_cid);
+  if v_hid is not null then
+    update public.hospedes h set data = h.data || (select coalesce(jsonb_object_agg(e.key,e.value),'{}'::jsonb) from jsonb_each(v_novo) e where e.value <> '""'::jsonb and coalesce(h.data->>e.key,'')=''), atualizado = now() where h.id = v_hid;
+    update public.reservas r set data = r.data || jsonb_build_object('precheckin',v_agora,'obs',left(btrim(concat_ws(' ',nullif(r.data->>'obs',''),nullif(v_obs,''))),800)), atualizado = now()
+     where r.data->>'hospedeId' = v_hid and r.data->>'status' in ('confirmada','hospedado') and (r.data->>'entrada') < v_sai::text and (r.data->>'saida') > v_ent::text and not (r.data ? 'precheckin');
+    if found then insert into public.atividades(id,data) values (replace(gen_random_uuid()::text,'-',''),jsonb_build_object('quando',v_agora,'por',null,'nome','Link de check-in','texto','Check-in online de '||v_nome)); end if;
+    return jsonb_build_object('tipo','checkin');
+  end if;
+
+  -- separa os quartos: o menor que cabe todo mundo, ou os maiores até caber
+  v_resta := v_pes;
+  if v_pes <= 25 and (select count(*) from public.reservas r where r.data ? 'online' and r.data->>'status'='confirmada' and coalesce((r.data->>'pago')::numeric,0)=0 and (r.data->>'saida') > v_hoje::text) < 14 then
+    while v_resta > 0 loop
+      select z.id, (z.data->>'capacidade')::int cap, z.data->>'numero' num, coalesce(z.data->>'andar','')='0' terreo into q from public.quartos z
+       where z.data->>'status' not in ('indisponivel','manutencao') and coalesce(z.data->>'capacidade','') ~ '^[1-9]\d*$' and not z.id = any(v_ids)
+         and not exists (select 1 from public.reservas r where r.data->>'quartoId' = z.id and r.data->>'status' in ('confirmada','hospedado') and (r.data->>'entrada') < v_sai::text
+           and (case when r.data->>'status'='hospedado' then greatest(r.data->>'saida',(v_hoje+1)::text) else r.data->>'saida' end) > v_ent::text)
+       order by (v_ter and coalesce(z.data->>'andar','')<>'0'), ((z.data->>'capacidade')::int >= v_resta) desc,
+         case when (z.data->>'capacidade')::int >= v_resta then (z.data->>'capacidade')::int else -(z.data->>'capacidade')::int end, (coalesce(z.data->>'andar','')='0'), nullif(regexp_replace(z.data->>'numero','\D','','g'),'')::int limit 1;
+      exit when not found;
+      v_ids := v_ids || q.id; v_nums := v_nums || q.num; v_ps := v_ps || least(q.cap,v_resta); v_resta := v_resta - least(q.cap,v_resta); v_fora := v_fora or not q.terreo;
+    end loop;
+  end if;
+
+  if v_resta > 0 then
+    insert into public.cadastros(data) values (v_novo || jsonb_build_object('entrada',v_ent::text,'saida',v_sai::text,'pessoas',v_pes,'obs',v_obs,'criado',v_agora));
+    return jsonb_build_object('tipo','analise');
+  end if;
+  if v_ter and v_fora then v_obs := 'ATENÇÃO: não havia térreo livre. '||v_obs; end if;
+
+  select h.id into v_hid from public.hospedes h where regexp_replace(regexp_replace(coalesce(h.data->>'telefone',''),'\D','','g'),'^55(?=\d{10,11}$)','') = v_tel limit 1;
+  if v_hid is null then
+    v_hid := replace(gen_random_uuid()::text,'-','');
+    insert into public.hospedes(id,data) values (v_hid, v_novo || jsonb_build_object('email','','obs','','criado',v_hoje::text));
+  else
+    select h.data into v_h from public.hospedes h where h.id = v_hid;
+    if lower(v_h->>'nome') <> lower(v_nome) then v_obs := btrim('Quem preencheu: '||v_nome||'. '||v_obs); end if;
+    update public.hospedes h set data = h.data || (select coalesce(jsonb_object_agg(e.key,e.value),'{}'::jsonb) from jsonb_each(v_novo) e where e.value <> '""'::jsonb and coalesce(h.data->>e.key,'')=''), atualizado = now() where h.id = v_hid;
+  end if;
+  v_grupo := case when cardinality(v_ids) > 1 then v_nome||' ('||cardinality(v_ids)||' quartos, '||to_char(v_ent,'DD/MM')||')' else '' end;
+  for i in 1..cardinality(v_ids) loop
+    insert into public.reservas(id,data) values (replace(gen_random_uuid()::text,'-',''), jsonb_build_object('status','confirmada','online',v_agora,'precheckin',v_agora,'hospedeId',v_hid,'quartoId',v_ids[i],'entrada',v_ent::text,'saida',v_sai::text,
+      'hospedes',v_ps[i],'diaria',v_ps[i]*v_pp,'pago',0,'obs',v_obs,'criado',v_hoje::text,'criadoPor',null,'grupo',v_grupo));
+  end loop;
+  insert into public.atividades(id,data) values (replace(gen_random_uuid()::text,'-',''),jsonb_build_object('quando',v_agora,'por',null,'nome','Link de check-in','texto','Reserva de '||v_nome||' no quarto '||array_to_string(v_nums,', ')||' ('||to_char(v_ent,'DD/MM')||' a '||to_char(v_sai,'DD/MM')||'), falta o sinal'));
+  v_total := v_n*v_pes*v_pp; v_sinal := round(v_total*(v_val->>'sinal')::numeric/100,2);
+  return jsonb_build_object('tipo','reserva','total',v_total,'sinal',v_sinal,'pct',(v_val->>'sinal')::numeric);
+end $$;
+revoke execute on function public.fazer_checkin(jsonb), public.valores_publicos() from public;
+grant execute on function public.fazer_checkin(jsonb), public.valores_publicos() to anon, authenticated;

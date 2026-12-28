@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cadastro · Hotel Nossa Senhora das Dores</title>
+<title>Reserva e check-in · Hotel Nossa Senhora das Dores</title>
 <meta name="description" content="Preencha seus dados para reservar no Hotel Nossa Senhora das Dores, em Juazeiro do Norte.">
-<meta property="og:title" content="Cadastro para reserva">
+<meta property="og:title" content="Reserva e check-in online">
 <meta property="og:description" content="Hotel Nossa Senhora das Dores, Juazeiro do Norte. Leva um minuto.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b3f8b">
@@ -29,39 +29,47 @@ button,.bt{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:5
 button:disabled{opacity:.6}.zap{background:#1a7a42}
 .erro{color:#b3261e;font-weight:600}.erro:empty{display:none}.priv{font-size:15px;color:#4f6283}
 .site{position:absolute;left:-9999px}.fim{background:#fff;border-radius:18px;padding:28px 22px;display:grid;gap:14px;text-align:center}.fim h2{font:400 28px/1.2 Marcellus,Georgia,serif;color:#1b3f8b}
+.ck{display:flex;align-items:center;gap:12px;min-height:54px}.ck input{-webkit-appearance:auto;appearance:auto;width:26px;height:26px;min-height:0;flex:none;accent-color:#1b3f8b}
+.val{background:#e4edf9;border-radius:18px;padding:18px 20px;display:grid;gap:4px}.val b{font-size:26px;color:#1b3f8b}.val small{font-size:15px;color:#33496f}
+.res{background:#e4edf9;border-radius:14px;padding:14px 18px;display:grid;gap:8px;text-align:left}.res div{display:flex;justify-content:space-between;gap:12px}.res b{text-align:right}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#1B3F8B"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#fff"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#fff"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#DCE9F7"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#DCE9F7"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/></svg>
-<h1>Hotel Nossa Senhora das Dores</h1><p id="sub">Preencha seus dados para a gente preparar a sua reserva.</p></header>
+<h1>Hotel Nossa Senhora das Dores</h1><p id="sub">Faça aqui a sua reserva ou o check-in, em um minuto.</p></header>
 <main>
 <form id="f" novalidate>
 <fieldset><legend>Seus dados</legend>
 <label>Nome completo<input name="nome" autocomplete="name" maxlength="120" required></label>
 <label>WhatsApp com DDD<input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(88) 90000-0000" maxlength="20" required></label>
 <label>Cidade e estado<input name="cidade" placeholder="Ex.: Petrolina/PE" maxlength="80"></label>
-<label>CPF <small>Opcional. Sai no seu recibo.</small><input name="documento" inputmode="numeric" maxlength="18"></label>
+<label>CPF ou RG <small>Opcional. Sai no seu recibo.</small><input name="documento" maxlength="20"></label>
 <label>Data de nascimento <small>Opcional</small><input name="nascimento" type="date"></label>
 </fieldset>
 <fieldset><legend>Sua viagem</legend>
 <div class="dois"><label>Chegada<input name="entrada" type="date" required></label><label>Saída<input name="saida" type="date" required></label></div>
 <div><p id="lp" style="font-weight:600;margin-bottom:6px">Quantas pessoas?</p><div class="qt" role="group" aria-labelledby="lp"><button type="button" id="menos" aria-label="Uma pessoa a menos">−</button><output id="np" aria-live="polite">2 pessoas</output><button type="button" id="mais" aria-label="Uma pessoa a mais">+</button></div></div>
-<label>Algum pedido? <small>Crianças, dificuldade com escada, grupo ou caravana.</small><textarea name="obs" maxlength="400"></textarea></label>
+<label class="ck"><input type="checkbox" name="terreo" value="1"><span>Prefiro quarto no térreo, sem escada</span></label>
+<label>Algum pedido? <small>Crianças, horário de chegada, nome da caravana.</small><textarea name="obs" maxlength="400"></textarea></label>
 </fieldset>
+<div class="val" id="v" aria-live="polite" hidden></div>
 <input class="site" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
 <p class="erro" id="e" role="alert"></p>
-<button id="b">Enviar cadastro</button>
+<button id="b">Enviar</button>
 <p class="priv">Seus dados são usados só pelo hotel, para a sua reserva. Para corrigir ou apagar, fale com a gente no WhatsApp. Não pedimos senha nem dados de cartão.</p>
 </form>
-<section class="fim" id="ok" hidden tabindex="-1"><h2>Cadastro enviado!</h2><p>O hotel vai conferir os quartos e confirmar com você. <b>A reserva ainda não está garantida.</b></p><a class="bt zap" id="z" target="_blank" rel="noopener">Avisar o hotel no WhatsApp</a></section>
+<section class="fim" id="ok" hidden tabindex="-1"><h2 id="ot"></h2><p id="op"></p><div class="res" id="or" hidden></div><a class="bt zap" id="z" target="_blank" rel="noopener">Falar com o hotel no WhatsApp</a></section>
 </main>
 <script>
-const U='https://wenznyaksdpaajbjoqhs.supabase.co/rest/v1/rpc/receber_cadastro',K='sb_publishable_TzGSqaP1G_EdBOwN3z5I5A_1fT567gp',$=i=>document.getElementById(i),f=$('f');let p=2;
+const U='https://wenznyaksdpaajbjoqhs.supabase.co/rest/v1/rpc/',K='sb_publishable_TzGSqaP1G_EdBOwN3z5I5A_1fT567gp',$=i=>document.getElementById(i),f=$('f');let p=2,val=null;const brl=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),chama=(n,c)=>fetch(U+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify(c)});
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),mais1=s=>{const[a,m,d]=s.split('-').map(Number);return ymd(new Date(a,m-1,d+1))},br=s=>s.split('-').reverse().join('/');
 f.entrada.min=ymd(new Date());f.saida.min=mais1(f.entrada.min);f.nascimento.max=f.entrada.min;
-f.entrada.onchange=()=>{if(!f.entrada.value)return;f.saida.min=mais1(f.entrada.value);if(f.saida.value&&f.saida.value<=f.entrada.value)f.saida.value=f.saida.min};
-const pes=n=>{p=Math.max(1,Math.min(200,p+n));$('np').textContent=p+(p===1?' pessoa':' pessoas')};$('menos').onclick=()=>pes(-1);$('mais').onclick=()=>pes(1);
+const nts=()=>{const[a,b]=[f.entrada.value,f.saida.value];return a&&b&&b>a?Math.round((Date.parse(b)-Date.parse(a))/864e5):0};
+function mostra(){const n=nts();$('v').hidden=!(val&&n);if(!val||!n)return;const t=n*p*val.pessoa;$('v').innerHTML=`<span>${n} noite${n===1?'':'s'}, ${p} pessoa${p===1?'':'s'}</span><b>${brl(t)}</b><small>${brl(val.pessoa)} por pessoa, por noite. Sinal de ${val.sinal}% para garantir: ${brl(t*val.sinal/100)}. Se você já tem reserva, vale o valor combinado.</small>`}
+chama('valores_publicos',{}).then(r=>r.ok?r.json():null).then(j=>{val=j;mostra()}).catch(()=>{});f.saida.onchange=mostra;
+f.entrada.onchange=()=>{if(!f.entrada.value)return;f.saida.min=mais1(f.entrada.value);if(f.saida.value&&f.saida.value<=f.entrada.value)f.saida.value=f.saida.min;mostra()};
+const pes=n=>{p=Math.max(1,Math.min(200,p+n));$('np').textContent=p+(p===1?' pessoa':' pessoas');mostra()};$('menos').onclick=()=>pes(-1);$('mais').onclick=()=>pes(1);
 const falha=(t,c)=>{$('e').textContent=t;if(c)c.focus();return false};
 f.onsubmit=async ev=>{ev.preventDefault();$('e').textContent='';const d=Object.fromEntries(new FormData(f)),tel=d.telefone.replace(/\D/g,'');
   if(d.nome.trim().length<3)return falha('Escreva o seu nome completo.',f.nome);
@@ -69,11 +77,17 @@ f.onsubmit=async ev=>{ev.preventDefault();$('e').textContent='';const d=Object.f
   if(!d.entrada||d.entrada<ymd(new Date()))return falha('Escolha a data de chegada.',f.entrada);
   if(!d.saida||d.saida<=d.entrada)return falha('A saída precisa ser depois da chegada.',f.saida);
   d.pessoas=String(p);const b=$('b');b.disabled=true;b.textContent='Enviando…';
-  try{const r=await fetch(U,{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({d})});if(!r.ok)throw 0;
-    $('z').href='https://wa.me/5588996151619?text='+encodeURIComponent(`Olá! Sou ${d.nome.trim()} e acabei de preencher o cadastro.\nChegada: ${br(d.entrada)}\nSaída: ${br(d.saida)}\nPessoas: ${p}`);
+  try{const r=await chama('fazer_checkin',{d}),j=await r.json();if(!r.ok){if(j&&j.message==='datas'){falha('Confira as datas de chegada e saída.',f.entrada);throw 1}throw 0}
+    const base=`Chegada: ${br(d.entrada)}\nSaída: ${br(d.saida)}\nPessoas: ${p}`,nome=d.nome.trim();let m;
+    if(j.tipo==='reserva'){$('ot').textContent='Reserva feita!';$('op').innerHTML=`Separamos o seu quarto. <b>Para garantir, falta o sinal de ${brl(j.sinal)}.</b> Chame o hotel no WhatsApp para combinar o pagamento.`;
+      $('or').innerHTML=[['Chegada',br(d.entrada)],['Saída',br(d.saida)],['Pessoas',p],['Total',brl(j.total)],[`Sinal (${j.pct}%)`,brl(j.sinal)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');$('or').hidden=false;
+      $('z').textContent='Pagar o sinal pelo WhatsApp';m=`Olá! Sou ${nome} e fiz a minha reserva pelo link.\n${base}\nTotal: ${brl(j.total)}\n\nQuero pagar o sinal de ${brl(j.sinal)} para garantir.`}
+    else if(j.tipo==='checkin'){$('ot').textContent='Check-in recebido!';$('op').textContent='Seus dados já estão com o hotel. Na chegada, é só dizer o seu nome na recepção.';m=`Olá! Sou ${nome} e fiz o check-in online.\n${base}`}
+    else{$('ot').textContent='Pedido recebido!';$('op').innerHTML='O hotel vai conferir os quartos para essas datas e responder no WhatsApp. <b>A reserva ainda não está garantida.</b>';m=`Olá! Sou ${nome} e pedi uma reserva pelo link.\n${base}\n\nVocês têm vaga?`}
+    $('z').href='https://wa.me/5588996151619?text='+encodeURIComponent(m);
     f.hidden=true;$('sub').hidden=true;$('ok').hidden=false;$('ok').focus();scrollTo(0,0)
-  }catch(_){falha('Não foi possível enviar. Confira a internet e tente de novo, ou fale com a gente: (88) 99615-1619.')}
-  b.disabled=false;b.textContent='Enviar cadastro'};
+  }catch(x){if(x!==1)falha('Não foi possível enviar. Confira a internet e tente de novo, ou fale com a gente: (88) 99615-1619.')}
+  b.disabled=false;b.textContent='Enviar'};
 </script>
 </body>
 </html>

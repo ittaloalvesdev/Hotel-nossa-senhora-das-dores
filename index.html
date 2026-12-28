@@ -400,7 +400,7 @@ const conflito=(qid,e,s,ign)=>arr('reservas').some(r=>r.id!==ign&&r.quartoId===q
 function frame(){
   const allowed=PAGES.filter(p=>pode(p[0]));
   const pend=arr('equipe').filter(e=>e.funcao==='pendente'&&e.ativo).length,urg=pode('lembretes')?lembretesUrgentes():0,salU=salariosUrgentes();
-  const link=([k,t])=>`<a class="nav" href="#${k}" ${k===route?'aria-current="page"':''}>${I(IC[k])}${t}${k==='equipe'&&pend?`<span class="badge">${pend}</span>`:''}${k==='lembretes'&&urg?`<span class="badge">${urg}</span>`:''}${k==='hospedes'&&arr('cadastros').length?`<span class="badge">${arr('cadastros').length}</span>`:''}${k==='funcionarios'&&salU?`<span class="badge">${salU}</span>`:''}</a>`;
+  const link=([k,t])=>`<a class="nav" href="#${k}" ${k===route?'aria-current="page"':''}>${I(IC[k])}${t}${k==='equipe'&&pend?`<span class="badge">${pend}</span>`:''}${k==='lembretes'&&urg?`<span class="badge">${urg}</span>`:''}${k==='reservas'&&arr('cadastros').length+aguardando().length?`<span class="badge">${arr('cadastros').length+aguardando().length}</span>`:''}${k==='funcionarios'&&salU?`<span class="badge">${salU}</span>`:''}</a>`;
   const opera=allowed.filter(p=>['inicio','mapa','reservas','hospedes','lembretes','recibos','quartos','governanca'].includes(p[0])),adm=allowed.filter(p=>!opera.includes(p));
   $('#side').innerHTML=`<div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#1B3F8B"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#FFFFFF"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#FFFFFF"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#DCE9F7"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#DCE9F7"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="28.4" y="44" width="7.2" height="1.8" rx=".9" fill="#4A86C5"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/></svg><div><small>HOTEL</small><b>Nossa Senhora das Dores</b></div></div>
   ${opera.map(link).join('')}${adm.length?`<div class="navsec">Administração</div>${adm.map(link).join('')}`:''}
@@ -425,7 +425,7 @@ const srch=ph=>`<label class="search">${I(IC.busca)}<input id="busca" type="sear
 const andares=()=>[...new Set(quartos().map(andarDe))];
 const segAndar=()=>seg('andar',[['todos','Todos'],...andares().map(a=>[a,nomeAndar(a)])],andar);
 const filtraAndar=qs=>andar==='todos'?qs:qs.filter(q=>andarDe(q)===andar);
-const resRow=(r,btn)=>`<div class="rowi" role="button" tabindex="0" data-a="verRes" data-id="${r.id}"><div class="ini">${esc(qto(r.quartoId).numero)}</div><div class="t"><b>${esc(hosp(r.hospedeId).nome)}</b><small>${br(r.entrada)} – ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s) · ${brl(total(r))}</small></div>${btn||`<span class="pill ${STR[r.status][1]}">${STR[r.status][0]}</span>`}${I(IC.chev).replace('class="i"','class="i chev"')}</div>`;
+const resRow=(r,btn)=>`<div class="rowi" role="button" tabindex="0" data-a="verRes" data-id="${r.id}"><div class="ini">${esc(qto(r.quartoId).numero)}</div><div class="t"><b>${esc(hosp(r.hospedeId).nome)}</b><small>${br(r.entrada)} – ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s) · ${brl(total(r))}</small></div>${btn||`<span class="pill ${etiq(r)[1]}">${etiq(r)[0]}</span>`}${I(IC.chev).replace('class="i"','class="i chev"')}</div>`;
 
 function tile(q){
   const h=hospedado(q.id),p=!h&&proxima(q.id);
@@ -498,17 +498,22 @@ V.reservas=()=>{
   rs=rs.filter(F[fres]);const b=busca.toLowerCase();
   if(b)rs=rs.filter(r=>hosp(r.hospedeId).nome.toLowerCase().includes(b)||String(qto(r.quartoId).numero).includes(b));
   rs.sort((a,c)=>fres==='finalizadas'||fres==='canceladas'?c.entrada.localeCompare(a.entrada):a.entrada.localeCompare(c.entrada));
-  return head('Reservas','',nova)+`<div class="tools">${srch('Buscar hóspede ou quarto')}</div><div class="tools">${seg('fres',[['ativas','Ativas'],['hoje','Hoje'],['hospedados','Hospedados'],['futuras','Futuras'],['finalizadas','Finalizadas'],['canceladas','Canceladas']],fres)}</div>
+  return head('Reservas','',nova)+blocoCadastros()+listaOnline()+`<div class="tools">${srch('Buscar hóspede ou quarto')}</div><div class="tools">${seg('fres',[['ativas','Ativas'],['hoje','Hoje'],['hospedados','Hospedados'],['futuras','Futuras'],['finalizadas','Finalizadas'],['canceladas','Canceladas']],fres)}</div>
   <p class="gh"><span>${rs.length} reserva(s)</span></p><div class="group">${rs.slice(0,200).map(r=>resRow(r)).join('')||'<p class="empty">Nenhuma reserva aqui.</p>'}</div>`;
 };
 /* cadastros que o próprio cliente preenche pelo link */
-const linkCad=()=>(/^https?:/.test(location.origin)?location.origin:'https://hotel')+'/cadastro';
-const textoCad=()=>`Olá! 🙏 Para preparar a sua reserva no ${hotel().nome}, preencha este cadastro rápido:\n${linkCad()}\n\nDepois a gente confere os quartos e confirma com você por aqui.`;
+const linkCad=()=>(/^https?:/.test(location.origin)?location.origin:'https://hotel')+'/checkin';
+const textoCad=()=>`Olá! 🙏 Para fazer a sua reserva ou o check-in no ${hotel().nome}, é só preencher aqui:\n${linkCad()}\n\nLeva um minuto. A reserva fica garantida com o sinal de ${pctSinal()}%.`;
+/* reservas que o cliente fez sozinho e ainda não pagaram o sinal (uma linha por grupo) */
+const aguarda=r=>!!r.online&&r.status==='confirmada'&&sinalFalta(irmaos(r))>0;
+const aguardando=()=>{const v=new Set();return arr('reservas').filter(aguarda).sort((a,b)=>String(b.online).localeCompare(String(a.online))).filter(r=>{const k=chaveRes(r);return!v.has(k)&&v.add(k)})};
+const etiq=r=>aguarda(r)?['Falta o sinal','warn']:r.precheckin&&r.status==='confirmada'?['Check-in online','ok']:STR[r.status];
+const listaOnline=()=>{const l=aguardando();return l.length?`<p class="gh"><span>Chegaram pelo link, falta o sinal (${l.length})</span></p><div class="group" style="margin-bottom:18px">${l.map(r=>{const g=resumoGrupo(r);return `<div class="rowi" role="button" tabindex="0" data-a="verRes" data-id="${esc(r.id)}"><div class="ini">${esc(iniciais(hosp(r.hospedeId).nome))}</div><div class="t"><b>${esc(hosp(r.hospedeId).nome)}</b><small>${br(r.entrada)} a ${br(r.saida)} · ${esc(g.quartos)} · ${g.pessoas} pessoa${g.pessoas===1?'':'s'}</small></div><span class="pill warn">${brl(sinalFalta(irmaos(r)))}</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`}).join('')}</div>`:''};
 const cads=()=>arr('cadastros').sort((a,b)=>String(b.criado).localeCompare(String(a.criado)));
 const viagemCad=c=>`${c.entrada&&c.saida?`${br(c.entrada)} a ${br(c.saida)} · `:''}${c.pessoas||1} pessoa${c.pessoas===1?'':'s'}`;
 function blocoCadastros(){const l=cads();
-  return `<section class="card2" style="margin-bottom:16px"><div class="c2h"><h2>Link de cadastro</h2></div><p class="note" style="margin:0 0 12px">Mande para o cliente. Ele preenche os dados e a viagem, e tudo chega aqui pronto para reservar.</p><div class="rchips"><button type="button" class="pbtn" data-a="mandaCad">${I(IC.zap)}Mandar no WhatsApp</button><button type="button" class="sbtn" data-a="copiaCad">Copiar link</button></div></section>`+
-  (l.length?`<p class="gh"><span>${l.length} cadastro${l.length===1?'':'s'} para reservar</span></p><div class="group" style="margin-bottom:18px">${l.map(c=>`<div class="rowi" role="button" tabindex="0" data-a="verCad" data-id="${esc(c.id)}"><div class="ini">${esc(iniciais(c.nome))}</div><div class="t"><b>${esc(c.nome)}</b><small>${esc(viagemCad(c))}${c.cidade?' · '+esc(c.cidade):''}</small></div><span class="pill warn">Novo</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`).join('')}</div>`:'')}
+  return `<section class="card2" style="margin-bottom:16px"><div class="c2h"><h2>Link de reserva e check-in</h2></div><p class="note" style="margin:0 0 12px">Mande para o cliente. Ele preenche, a reserva entra sozinha com o quarto separado, e você só confirma o sinal. Quem já tem reserva faz o check-in por ele.</p><div class="rchips"><button type="button" class="pbtn" data-a="mandaCad">${I(IC.zap)}Mandar no WhatsApp</button><button type="button" class="sbtn" data-a="copiaCad">Copiar link</button></div></section>`+
+  (l.length?`<p class="gh"><span>${l.length} cadastro${l.length===1?'':'s'} sem quarto separado</span></p><div class="group" style="margin-bottom:18px">${l.map(c=>`<div class="rowi" role="button" tabindex="0" data-a="verCad" data-id="${esc(c.id)}"><div class="ini">${esc(iniciais(c.nome))}</div><div class="t"><b>${esc(c.nome)}</b><small>${esc(viagemCad(c))}${c.cidade?' · '+esc(c.cidade):''}</small></div><span class="pill warn">Novo</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`).join('')}</div>`:'')}
 const chaveTel=t=>String(t||'').replace(/\D/g,'').replace(/^55(?=\d{10,11}$)/,'');
 const jaHosp=c=>arr('hospedes').find(h=>chaveTel(h.telefone)&&chaveTel(h.telefone)===chaveTel(c.telefone));
 function verCad(id){const c=S.cadastros[id];if(!c)return;const j=jaHosp(c),lin=[['WhatsApp',c.telefone],['CPF ou RG',c.documento],['Nascimento',c.nascimento&&br(c.nascimento)+'/'+c.nascimento.slice(0,4)],['Cidade',c.cidade],['Viagem',viagemCad(c)],['Pedido',c.obs]].filter(x=>x[1]);
@@ -523,7 +528,7 @@ V.hospedes=()=>{
   const b=busca.toLowerCase();let hs=arr('hospedes').sort((a,c)=>a.nome.localeCompare(c.nome,'pt'));
   if(b)hs=hs.filter(h=>(h.nome+' '+(h.telefone||'')+' '+(h.cidade||'')+' '+(h.documento||'')).toLowerCase().includes(b));
   const est=id=>arr('reservas').filter(r=>r.hospedeId===id&&r.status!=='cancelada').length;
-  return head('Hóspedes','',`<button class="pbtn" data-a="novoHosp">${I(IC.mais2)}Novo hóspede</button>`)+blocoCadastros()+`<div class="tools">${srch('Nome, telefone, cidade ou documento')}</div>
+  return head('Hóspedes','',`<button class="pbtn" data-a="novoHosp">${I(IC.mais2)}Novo hóspede</button>`)+`<div class="tools">${srch('Nome, telefone, cidade ou documento')}</div>
   <p class="gh"><span>${hs.length} cadastrado(s)</span></p><div class="group">${hs.slice(0,300).map(h=>`<div class="rowi" role="button" tabindex="0" data-a="editHosp" data-id="${h.id}"><div class="ini">${esc(iniciais(h.nome))}</div><div class="t"><b>${esc(h.nome)}</b><small>${esc([h.telefone,h.cidade].filter(Boolean).join(' · '))}</small></div><span class="r">${est(h.id)} estadia(s)</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`).join('')||'<p class="empty">Nenhum hóspede encontrado.</p>'}</div>`;
 };
 V.quartos=()=>{
@@ -665,7 +670,7 @@ function msgReserva(r){
 function btnLembRes(r,cls='big alt'){
   const g=hosp(r.hospedeId),e=envRes(r);if(r.status!=='confirmada')return'';
   if(!fone(g.telefone))return `<button type="button" class="${cls}" disabled style="opacity:.5">Lembrar no WhatsApp (sem telefone)</button>`;
-  return `<button type="button" class="${cls} zapb" data-a="lembRes" data-id="${r.id}">${I(IC.zap||'')}${cls.includes('act')?(e?'Reenviar':'Lembrar'):`${e?'Lembrar de novo':'Lembrar no WhatsApp'}${irmaos(r).length>1?` (${irmaos(r).length} quartos)`:''} · ${faltaTx(r.entrada)}`}</button>${e&&!cls.includes('act')?`<p class="note" style="margin:-10px 4px 0;text-align:center">Último lembrete enviado em ${br(e.quando.slice(0,10))}</p>`:''}`;
+  return `<button type="button" class="${cls} zapb" data-a="lembRes" data-id="${r.id}">${I(IC.zap||'')}${cls.includes('act')?(e?'Reenviar':'Lembrar'):`${e?'Lembrar de novo':'Lembrar no WhatsApp'}${irmaos(r).length>1?` (${irmaos(r).length} quartos)`:''}<br><small style="font-weight:400">${faltaTx(r.entrada)}</small>`}</button>${e&&!cls.includes('act')?`<p class="note" style="margin:-10px 4px 0;text-align:center">Último lembrete enviado em ${br(e.quando.slice(0,10))}</p>`:''}`;
 }
 const FORMAS=['Pix','Dinheiro','Cartão de débito','Cartão de crédito','Transferência'];
 function porExtenso(v){
@@ -902,7 +907,7 @@ V.inicio=()=>{
   ${sal.length?`<section class="card2 anim" style="--i:8"><div class="c2h"><h2>Salários</h2><a href="#funcionarios">Ver todos</a></div><div class="group">${sal.slice(0,4).map(([f,s])=>`<div class="rowi" role="button" tabindex="0" data-a="verFunc" data-id="${esc(f.id)}"><div class="ini">${esc(iniciais(f.nome))}</div><div class="t"><b>${esc(f.nome)}</b><small>${brl(s.aPagar)} · dia ${br(s.venc)}</small></div><span class="pill ${s.cls}">${esc(s.txt)}</span></div>`).join('')}</div></section>`:''}
   ${pode('lembretes')&&eventos().length?`<section class="card2 anim" style="--i:9"><div class="c2h"><h2>Lembretes</h2><a href="#lembretes">Ver todos</a></div><div class="group">${eventos().slice(0,3).map(cardEvento).join('')}</div></section>`:''}
   </div>
-  <div class="cols"><div><p class="gh">Chegadas</p><div class="group">${ch.map(r=>resRow(r,`<button class="act" data-a="checkin" data-id="${r.id}">Check-in</button>`)).join('')||'<p class="empty">Nenhuma chegada pendente.</p>'}</div></div>
+  ${listaOnline()}<div class="cols"><div><p class="gh">Chegadas</p><div class="group">${ch.map(r=>resRow(r,`<button class="act" data-a="checkin" data-id="${r.id}">Check-in</button>`)).join('')||'<p class="empty">Nenhuma chegada pendente.</p>'}</div></div>
   <div><p class="gh">Saídas</p><div class="group">${sa.map(r=>resRow(r,`<button class="act alt" data-a="checkout" data-id="${r.id}">Check-out</button>`)).join('')||'<p class="empty">Nenhuma saída hoje.</p>'}</div></div></div>
   <div class="tools"><h2 style="font-size:22px;margin-right:auto">Quartos agora</h2>${segAndar()}</div>
   <div class="legend"><span><i style="background:var(--manto)"></i>Ocupado</span><span><i style="border:2px solid var(--ceu)"></i>Chega hoje</span><span><i style="border:2px solid var(--warn)"></i>Limpeza</span><span><i style="border:2px dashed var(--bad)"></i>Manutenção</span><span><i style="background:var(--card2)"></i>Indisponível</span></div>
@@ -934,9 +939,9 @@ const btnDel=(a,id,t='Excluir')=>`<button type="button" class="danger" data-a="$
 
 function verRes(id){
   const r=S.reservas[id],h=hosp(r.hospedeId),q=qto(r.quartoId),t=total(r),falta=t-(Number(r.pago)||0);
-  sheet('Reserva',`<div class="det"><small>Quarto ${esc(q.numero)} · ${esc(q.tipo)}</small><h2>${esc(h.nome)}</h2><small>${esc([h.telefone,h.cidade].filter(Boolean).join(' · '))}</small><span class="pill ${STR[r.status][1]}" style="justify-self:start;margin-top:6px">${STR[r.status][0]}</span></div>
+  sheet('Reserva',`<div class="det"><small>Quarto ${esc(q.numero)} · ${esc(q.tipo)}</small><h2>${esc(h.nome)}</h2><small>${esc([h.telefone,h.cidade].filter(Boolean).join(' · '))}</small><span class="pill ${etiq({id,...r})[1]}" style="justify-self:start;margin-top:6px">${etiq({id,...r})[0]}</span>${r.online?`<small>Feita pelo cliente no link, em ${br(r.online.slice(0,10))} às ${esc(r.online.slice(11,16))}</small>`:''}</div>
   ${irmaos({id,...r}).length>1?`<div class="calc" style="background:color-mix(in srgb,var(--ceu) 12%,var(--card))">Reserva de ${irmaos({id,...r}).length} quartos<b>${esc(listaQ(irmaos({id,...r}).map(x=>qto(x.quartoId).numero)))}</b>Total do grupo ${brl(irmaos({id,...r}).reduce((s,x)=>s+total(x),0))} · falta ${brl(irmaos({id,...r}).reduce((s,x)=>s+Math.max(0,total(x)-(Number(x.pago)||0)),0))}</div>`:''}<div class="calc">${br(r.entrada)} a ${br(r.saida)} · ${noites(r.entrada,r.saida)} noite(s) · ${r.hospedes||1} pessoa(s)<b>${brl(t)}</b>${falta>0?`A receber ${brl(falta)}`:'Pago'}${ativa(r)&&sinalFalta(irmaos({id,...r}))>0?`<br><small style="color:var(--bad);font-weight:600">Falta ${brl(sinalFalta(irmaos({id,...r})))} para o sinal de ${pctSinal()}%</small>`:''}${r.obs?`<br><small style="color:var(--muted)">${esc(r.obs)}</small>`:''}</div>
-  ${btnLembRes({id,...r})}${r.status==='confirmada'?`<button type="button" class="big" data-a="checkin" data-id="${id}">Fazer check-in</button>`:''}${r.status==='hospedado'?`<button type="button" class="big" data-a="checkout" data-id="${id}">Fazer check-out</button>`:''}
+  ${aguarda({id,...r})?`<button type="button" class="big" data-a="recebiSinal" data-id="${id}">Recebi o sinal de ${brl(sinalFalta(irmaos({id,...r})))}</button>`:''}${btnLembRes({id,...r})}${r.status==='confirmada'?`<button type="button" class="big" data-a="checkin" data-id="${id}">Fazer check-in</button>`:''}${r.status==='hospedado'?`<button type="button" class="big" data-a="checkout" data-id="${id}">Fazer check-out</button>`:''}
   ${r.status!=='finalizada'?`<button type="button" class="big alt" data-a="editRes" data-id="${id}">Editar reserva</button>`:''}
   ${r.status!=='cancelada'&&pode('recibos')?`<button type="button" class="big alt" data-a="emitirRes" data-id="${id}">Emitir recibo</button>`:''}
   ${r.status==='confirmada'?btnDel('cancelar',id,'Cancelar reserva'):''}`,null);
@@ -1114,6 +1119,9 @@ document.addEventListener('mouseover',e=>{if(!mSel)return;const c=e.target.close
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mSel&&!sheetOpen){mSel=null;mapaMarca()}});
 ACT.novoRecibo=()=>formRecibo();ACT.verRecibo=b=>verRecibo(b.dataset.id);ACT.imprimirRecibo=b=>imprimirRecibo(b.dataset.id);ACT.emitente=()=>editarEmitente();
 ACT.emitirRes=b=>{const r={id:b.dataset.id,...S.reservas[b.dataset.id]},g=resumoGrupo(r);formRecibo({hospedeId:r.hospedeId,reservaId:b.dataset.id,valor:g.pago>0?g.pago:g.total,referente:referenteRes(r)})};
+ACT.recebiSinal=b=>{const r={id:b.dataset.id,...S.reservas[b.dataset.id]},l=irmaos(r);let f=sinalFalta(l);const v=f;
+  l.forEach(x=>{const cabe=cent(Math.max(0,total(x)-(Number(x.pago)||0))),p=Math.min(cabe,f);if(p<=0)return;f=cent(f-p);const{id,...d}=x;save('reservas',id,{...d,pago:cent((Number(d.pago)||0)+p)})});
+  log(`Recebeu o sinal de ${brl(v)} de ${hosp(r.hospedeId).nome}`);toast('Sinal registrado, reserva garantida');sheet.keep=1;verRes(b.dataset.id)};
 ACT.verCad=b=>verCad(b.dataset.id);
 ACT.reservaCad=b=>{const c=S.cadastros[b.dataset.id];if(!c)return;const ok=c.entrada>=hoje();formRes(null,{h:hospDeCad(c),d:ok?c.entrada:'',s:ok?c.saida:'',pes:c.pessoas,obs:c.obs,cad:b.dataset.id})};
 ACT.guardaCad=b=>{const c=S.cadastros[b.dataset.id];if(!c)return;hospDeCad(c);del('cadastros',b.dataset.id);fechar();toast('Hóspede salvo')};
