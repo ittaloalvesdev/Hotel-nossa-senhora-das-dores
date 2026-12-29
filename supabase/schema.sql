@@ -248,3 +248,8 @@ begin
 end $$;
 revoke execute on function public.fazer_checkin(jsonb), public.valores_publicos() from public;
 grant execute on function public.fazer_checkin(jsonb), public.valores_publicos() to anon, authenticated;
+
+-- Orçamentos enviados pelo WhatsApp, esperando resposta do cliente (não ocupam quarto)
+create table if not exists public.orcamentos (id text primary key, data jsonb not null, atualizado timestamptz not null default now(), atualizado_por uuid default auth.uid());
+alter table public.orcamentos enable row level security;
+-- ver, criar, mudar e excluir: gerente e recepcao (migração "orcamentos")
