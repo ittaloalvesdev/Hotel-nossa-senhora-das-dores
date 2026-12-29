@@ -292,6 +292,7 @@ input[type=date],input[type=month],input[type=time]{-webkit-appearance:none;appe
 .fg select{text-align-last:right;cursor:pointer}
 .zapb{display:flex;align-items:center;justify-content:center;gap:8px}.big.zapb,#shB .big.zapb{background:#1f8a4c;color:#fff}#shB .big.zapb.done{background:var(--card2);color:var(--ok)}.zapb .i{width:20px;height:20px}
 .act.zapb{background:#1f8a4c;color:#fff}.act.zapb.alt{background:var(--card2);color:var(--ok)}.act.zapb .i{display:none}
+.avl{text-align:center;justify-items:center}.sino{width:60px;height:60px;border-radius:50%;background:#f5b70033;color:var(--warn);display:grid;place-items:center;margin:0 auto 8px}.sino .i{width:30px;height:30px}.avr{align-items:flex-start}.avr .t small{white-space:normal}.avc{margin-bottom:18px;border:1.5px solid #f5b70088}.avc.ok{border-color:transparent}.avc h2{display:flex;align-items:center;gap:8px}.avc h2 .i{width:22px;height:22px;color:var(--warn)}.avc.ok h2 .i{color:var(--ok)}.avc .rowi{padding-left:12px;padding-right:12px}.avc .avb .act.alt,.avc .avr .ini{background:var(--card)}.avr .t small.sf{display:block;color:var(--warn);font-weight:600}.avb{display:flex;gap:8px;margin-top:10px}.avb .act{min-height:44px;padding:0 18px;font-size:15px}
 .ini.lr{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.ini.lr b{font-size:17px}.ini.lr small{font-size:9.5px;font-weight:600}.ini.lr.urg{background:#f5b70033;color:var(--warn)}
 .fg input::placeholder,.fg textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
 .fg label:focus-within{background:color-mix(in srgb,var(--acc) 6%,transparent)}
@@ -620,7 +621,7 @@ function destinatarios(e){
 const enviado=(e,hid)=>S.envios[`${e.id}-${hid}`];
 const textoMsg=(t,e,nome)=>t.replaceAll('{nome}',nome).replaceAll('{evento}',e.titulo).replaceAll('{datas}',faixaTx(e.ini,e.fim)).replaceAll('{ano}',String(e.ano||''));
 const quando=e=>{const n=diasAte(e.ini);return n<=0?(e.ini===e.fim?'Hoje':'Acontecendo agora'):n===1?'Amanhã':`Em ${n} dias`};
-const lembretesUrgentes=()=>eventos().filter(e=>diasAte(e.ini)<=7&&destinatarios(e).some(g=>!enviado(e,g.id)&&!g.jaReservou)).length+resChegando().filter(r=>r.entrada<=addD(hoje(),3)&&!envRes(r)&&fone(hosp(r.hospedeId).telefone)).length;
+const lembretesUrgentes=()=>eventos().filter(e=>diasAte(e.ini)<=7&&destinatarios(e).some(g=>!enviado(e,g.id)&&!g.jaReservou)).length+paraLembrar().length;
 function cardEvento(e){
   const ds=destinatarios(e),ok=ds.filter(g=>enviado(e,g.id)).length,alvo=ds.filter(g=>!g.jaReservou).length;
   const tag={romaria:'Romaria',aniversario:'Aniversário',natal:'Data festiva',anonovo:'Data festiva',pascoa:'Data festiva'}[e.tipo];
@@ -652,6 +653,26 @@ const chaveRes=r=>r.grupo||`${r.hospedeId}|${r.entrada}|${r.saida}`;
 const irmaos=r=>{const k=chaveRes(r);return arr('reservas').filter(x=>x.status!=='cancelada'&&chaveRes(x)===k).sort((a,b)=>numSort(qto(a.quartoId),qto(b.quartoId)))};
 const idEnvRes=r=>`res-${String(chaveRes(r)).replace(/[|]/g,'_')}-${r.entrada}`;
 const envRes=r=>S.envios[idEnvRes(r)]||S.envios[`res-${r.id}-${r.entrada}`];
+/* aviso de 3 dias: quem chega até lá e ainda não foi lembrado dentro desse prazo (uma linha por grupo) */
+const DIAS_AVISO=3;
+const lembradoNoPrazo=r=>{const e=envRes(r);return!!e&&String(e.quando).slice(0,10)>=addD(r.entrada,-DIAS_AVISO)};
+const paraLembrar=()=>{const v=new Set();return arr('reservas').filter(r=>r.status==='confirmada'&&r.entrada>=hoje()&&r.entrada<=addD(hoje(),DIAS_AVISO)&&!lembradoNoPrazo(r)).sort((a,b)=>a.entrada.localeCompare(b.entrada)).filter(r=>{const k=chaveRes(r);return!v.has(k)&&v.add(k)})};
+const linhaAviso=r=>{const g=hosp(r.hospedeId),x=resumoGrupo(r),n=noites(hoje(),r.entrada),sf=sinalFalta(irmaos(r)),tel=fone(g.telefone);
+    return `<div class="rowi avr"><div class="ini lr${n<=1?' urg':''}">${n?`<b>${n}</b><small>${n===1?'dia':'dias'}</small>`:'<b style="font-size:12px">hoje</b>'}</div><div class="t"><b>${esc(g.nome)}</b><small>${SEMx[parse(r.entrada).getDay()]}, ${br(r.entrada)} · ${esc(x.quartos)} · ${x.pessoas} pessoa${x.pessoas===1?'':'s'}</small>${sf?`<small class="sf">Falta o sinal de ${brl(sf)}</small>`:''}${tel?'':'<small class="sf">Sem telefone no cadastro</small>'}<div class="avb">${tel?`<button type="button" class="act zapb" data-a="lembRes" data-id="${esc(r.id)}">Lembrar</button>`:''}<button type="button" class="act alt" data-a="jaAvisei" data-id="${esc(r.id)}">Já avisei</button></div></div></div>`};
+function cartaoAviso(){if(!pode('lembretes'))return'';const l=paraLembrar();
+  if(l.length)return `<section class="card2 avc" id="avisos"><div class="c2h"><h2>${I(IC.lembretes)}Lembrar hóspedes (${l.length})</h2><a href="#lembretes">Ver todos</a></div><p class="note" style="margin:0 0 6px">Chegam nos próximos ${DIAS_AVISO} dias e ainda não foram avisados.</p><div class="group">${l.map(linhaAviso).join('')}</div></section>`;
+  const p=arr('reservas').filter(r=>r.status==='confirmada'&&r.entrada>addD(hoje(),DIAS_AVISO)).sort((a,b)=>a.entrada.localeCompare(b.entrada))[0];
+  return `<section class="card2 avc ok" id="avisos"><div class="c2h"><h2>${I(IC.lembretes)}Lembrar hóspedes</h2><a href="#lembretes">Ver todos</a></div><p class="note" style="margin:0">Ninguém para lembrar hoje.${p?` O próximo é <b>${esc(hosp(p.hospedeId).nome)}</b>, com aviso no dia ${br(addD(p.entrada,-DIAS_AVISO))} (chega em ${br(p.entrada)}).`:''}</p></section>`}
+function avisoLembrar(){
+  if(sheetOpen||!pode('lembretes')||$('#app').classList.contains('hide'))return;
+  const l=paraLembrar();if(!l.length)return;
+  let ad={};try{ad=JSON.parse(localStorage.getItem('nsd-aviso')||'{}')}catch(_){}
+  const ks=l.map(idEnvRes);if(Date.now()-(ad.t||0)<2*36e5&&ks.every(k=>(ad.k||[]).includes(k)))return;
+  try{localStorage.setItem('nsd-aviso',JSON.stringify({t:Date.now(),k:ks}))}catch(_){}
+  sheet('Lembrar hóspedes',`<div class="det avl"><span class="sino">${I(IC.lembretes)}</span><h2>${l.length===1?'1 hóspede para lembrar':l.length+' hóspedes para lembrar'}</h2><small>Eles chegam nos próximos ${DIAS_AVISO} dias. Toque em Lembrar para abrir o WhatsApp com a mensagem pronta.</small></div>
+  <div class="group">${l.map(linhaAviso).join('')}</div>
+  <p class="note" style="margin:0 4px">Se fechar sem avisar todos, este aviso volta em 2 horas ou quando chegar outra reserva para lembrar. A lista completa fica em Lembretes.</p>`,null);
+}
 const listaQ=qs=>qs.length>1?'Quartos '+qs.slice(0,-1).join(', ')+' e '+qs.slice(-1):'Quarto '+qs[0];
 const sinalFalta=l=>{const t=l.reduce((s,x)=>s+total(x),0),pg=l.reduce((s,x)=>s+(Number(x.pago)||0),0),m=cent(t*pctSinal()/100);return pg+.009<m?cent(m-pg):0};
 function resumoGrupo(r){const l=irmaos(r),t=cent(l.reduce((s,x)=>s+total(x),0)),pg=cent(l.reduce((s,x)=>s+(Number(x.pago)||0),0));
@@ -898,6 +919,7 @@ V.inicio=()=>{
   <h1>${sau}, ${esc((nomeMe||'').split(' ')[0])}</h1><p class="h2s">Hoje: ${resumo.join(', ').replace(/, ([^,]*)$/,' e $1')}.</p>
   <div class="qas">${qa('novaRes',IC.mais2,'Nova reserva')}${pode('recibos')?qa('novoRecibo',IC.recibos,'Recibo'):''}${qa('novoHosp',IC.hospedes,'Hóspede')}<a class="qa" href="#mapa">${I(IC.mapa)}<span>Mapa</span></a></div></div>
   <div class="h2r"><div class="ring2" style="--p:${tx}"><div><b>${tx}%</b><span>ocupação</span></div></div><small>${oc} de ${qs.length} quartos</small></div></section>
+  ${cartaoAviso()}
   <div class="kps">${kpi(1,IC.quartos,livres,'Livres agora','prontos para vender','#1f8a4c')}${kpi(2,'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',ch.length,'Chegadas','aguardando check-in','#4A86C5')}${kpi(3,'<path d="M12 21V9M7 14l5-5 5 5M4 3h16"/>',sa.length,'Saídas','check-out hoje','#1B3F8B')}${kpi(4,IC.hospedes,pessoas,'Pessoas na casa',`de ${cap} lugares`,'#7a5cc4')}${kpi(5,IC.governanca,li,'Em limpeza',ma?`${ma} em manutenção`:'governança','#a35d00')}</div>
   <section class="card2 anim" style="--i:6"><div class="c2h"><h2>Ocupação dos próximos 14 dias</h2><a href="#mapa">Abrir mapa</a></div>
   <div class="bars2">${dias.map((x,i)=>{const p=ocupDia(x),r=romariaNoDia(x),w=parse(x).getDay();return `<div class="b2${r?' rom':''}" title="${br(x)}: ${p}%${r?' · '+esc(r.nome):''}"><em>${p}%</em><div class="bt"><i style="height:${Math.max(p,3)}%;--j:${i}"></i></div><span class="${w===0||w===6?'wk':''}">${sem[w]}<br>${Number(x.slice(8))}</span></div>`}).join('')}</div>
@@ -1104,10 +1126,13 @@ const confirmaDel=(c,t)=>b=>{if(b.dataset.ok&&Date.now()-b.dataset.ok>600){const
 ACT.delHosp=b=>{if(arr('reservas').some(r=>r.hospedeId===b.dataset.id&&ativa(r)))return toast('Esse hóspede tem reserva ativa.');confirmaDel('hospedes',n=>'Excluiu o hóspede '+n.nome)(b)};
 ACT.delQto=b=>{if(arr('reservas').some(r=>r.quartoId===b.dataset.id&&ativa(r)))return toast('Esse quarto tem reserva ativa.');confirmaDel('quartos',n=>'Excluiu o quarto '+n.numero)(b)};
 ACT.verLembrete=b=>verLembrete(b.dataset.id);
+function gravaEnvio(r){
+  const id=idEnvRes(r),novo=!S.envios[id];S.envios[id]={evento:'reserva',reservaId:r.id,quartos:irmaos(r).map(x=>x.id),hospedeId:r.hospedeId,quando:agora(),por:uidMe};
+  if(db)(novo?db.from('envios').insert({id,data:S.envios[id]}):db.from('envios').update({data:S.envios[id]}).eq('id',id)).then(()=>{});}
+ACT.jaAvisei=b=>{const r={id:b.dataset.id,...S.reservas[b.dataset.id]};gravaEnvio(r);log(`Avisou ${hosp(r.hospedeId).nome} da reserva (${faltaTx(r.entrada)})`);if(sheetOpen)b.closest('.avb').innerHTML='<span class="pill ok">Avisado</span>';else{render();toast('Marcado como avisado')}};
 ACT.lembRes=b=>{const r={id:b.dataset.id,...S.reservas[b.dataset.id]},g=hosp(r.hospedeId),f=fone(g.telefone);if(!f)return toast('Esse hóspede não tem telefone');
   window.open(`https://wa.me/${f}?text=${encodeURIComponent(msgReserva(r))}`,'_blank','noopener');
-  const id=idEnvRes(r),novo=!S.envios[id];S.envios[id]={evento:'reserva',reservaId:r.id,quartos:irmaos(r).map(x=>x.id),hospedeId:r.hospedeId,quando:agora(),por:uidMe};
-  if(db)(novo?db.from('envios').insert({id,data:S.envios[id]}):db.from('envios').update({data:S.envios[id]}).eq('id',id)).then(()=>{});
+  gravaEnvio(r);
   log(`Lembrou ${g.nome} da reserva (${faltaTx(r.entrada)})`);b.classList.add('done');if(b.classList.contains('act'))b.textContent='Reenviar';else b.innerHTML=`${I(IC.zap||'')}Lembrete enviado ✓`};
 ACT.mapSel=b=>{const q=b.dataset.q,d=b.dataset.d;
   if(mSel&&mSel.q===q&&d>=mSel.d){const s=addD(d,1);if(conflito(q,mSel.d,s)){toast('Já tem reserva no meio desse período');return}const p={q,d:mSel.d,s};mSel=null;mapaMarca();formRes(null,p);return}
@@ -1191,8 +1216,8 @@ async function carregarUsuario(){
   if(p.funcao==='pendente'){modo='pendente';return telaLogin()}
   funcao=p.funcao;painel('<p>Carregando…</p>');
   await Promise.all(C.map(carrega));
-  $('#login').classList.add('hide');$('#app').classList.remove('hide');const h=location.hash.slice(1);route=V[h]?h:(PERM[funcao]||['inicio'])[0];render();
-  if(!ligado){ligado=true;let t;const recarga=c=>{clearTimeout(t);t=setTimeout(async()=>{await carrega(c);render()},400)};
+  $('#login').classList.add('hide');$('#app').classList.remove('hide');const h=location.hash.slice(1);route=V[h]?h:(PERM[funcao]||['inicio'])[0];render();setTimeout(avisoLembrar,700);
+  if(!ligado){ligado=true;setInterval(avisoLembrar,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(avisoLembrar,900)});let t;const recarga=c=>{clearTimeout(t);t=setTimeout(async()=>{await carrega(c);render()},400)};
     C.forEach(c=>db.channel('rt-'+c).on('postgres_changes',{event:'*',schema:'public',table:c==='equipe'?'perfis':c},()=>recarga(c)).subscribe())}
 }
 async function iniciar(){
