@@ -168,6 +168,27 @@ language sql stable security definer set search_path = '' as $$
     'sinal',coalesce((select nullif(data->>'sinal','')::numeric from public.config where id='hotel'),30));
 $$;
 
+-- Dados da estadia para quem tem o link pessoal (campo ck da reserva, código aleatório). Devolve null se o código não vale mais.
+create or replace function public.ver_estadia(k text) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  with l as (
+    select r.data d, z.data->>'numero' num, z.data->>'andar' andar, h.data hd
+      from public.reservas r join public.quartos z on z.id = r.data->>'quartoId' join public.hospedes h on h.id = r.data->>'hospedeId'
+     where length(coalesce(k,'')) between 24 and 64 and r.data->>'ck' = k and r.data->>'status' in ('confirmada','hospedado')
+       and r.data->>'saida' >= ((now() at time zone 'America/Fortaleza')::date)::text
+  ), t as (
+    select min(coalesce(d->>'quem',hd->>'nome')) nome, min(case when d ? 'quem' then '' else hd->>'cidade' end) cidade, bool_or(coalesce(hd->>'telefone','')<>'') tel, bool_or(coalesce(hd->>'documento','')<>'') doc, bool_or(coalesce(hd->>'nascimento','')<>'') nasc,
+      min(d->>'entrada') entrada, max(d->>'saida') saida, sum(coalesce(nullif(d->>'hospedes','')::int,1)) pessoas,
+      sum(((d->>'saida')::date-(d->>'entrada')::date)*coalesce(nullif(d->>'diaria','')::numeric,0)) total, sum(coalesce(nullif(d->>'pago','')::numeric,0)) pago,
+      bool_and(d ? 'precheckin') feito, bool_or(d ? 'online') online,
+      jsonb_agg(jsonb_build_object('num',num,'andar',andar) order by nullif(regexp_replace(num,'\D','','g'),'')::int) quartos
+    from l having count(*) > 0)
+  select to_jsonb(t) || jsonb_build_object('pct',(public.valores_publicos()->>'sinal')::numeric,
+    'sinal',greatest(0,round(t.total*(public.valores_publicos()->>'sinal')::numeric/100,2)-t.pago)) from t;
+$$;
+revoke execute on function public.ver_estadia(text) from public;
+grant execute on function public.ver_estadia(text) to anon, authenticated;
+
 -- Check-in online: o cliente (sem login) envia os dados e a reserva entra direto na plataforma, sem sinal pago.
 -- Já tem reserva nessas datas (mesmo telefone): só completa o cadastro. Sem vaga ou grupo grande: cai em cadastros para o hotel resolver.
 create or replace function public.fazer_checkin(d jsonb) returns jsonb
@@ -177,10 +198,26 @@ declare
   v_doc text := left(regexp_replace(coalesce(d->>'documento',''),'[^0-9A-Za-z]','','g'),20); v_cid text := left(btrim(coalesce(d->>'cidade','')),80);
   v_nas text := coalesce(d->>'nascimento',''); v_obs text := left(btrim(coalesce(d->>'obs','')),400); v_ter boolean := coalesce(d->>'terreo','')<>'';
   v_ent date; v_sai date; v_pes int; v_hoje date := (now() at time zone 'America/Fortaleza')::date; v_agora text := to_char(now() at time zone 'America/Fortaleza','YYYY-MM-DD"T"HH24:MI:SS');
-  v_val jsonb := public.valores_publicos(); v_pp numeric; v_hid text; v_h jsonb; v_novo jsonb; v_n int; v_ids text[] := '{}'; v_ps int[] := '{}'; v_resta int; q record; v_grupo text; i int; v_total numeric; v_sinal numeric; v_nums text[] := '{}'; v_fora boolean := false;
+  v_val jsonb := public.valores_publicos(); v_pp numeric; v_hid text; v_h jsonb; v_novo jsonb; v_n int; v_ids text[] := '{}'; v_ps int[] := '{}'; v_resta int; q record; v_grupo text; i int; v_total numeric; v_sinal numeric; v_nums text[] := '{}'; v_fora boolean := false; v_ck text := coalesce(d->>'r','');
 begin
   if coalesce(d->>'site','') <> '' then return jsonb_build_object('tipo','analise'); end if;
   if length(v_nome) not between 3 and 120 then raise exception 'nome'; end if;
+  if v_nas !~ '^(19|20)\d{2}-\d{2}-\d{2}$' then v_nas := ''; end if;
+
+  -- link pessoal: a reserva já existe, só completa os dados e mostra a estadia
+  if v_ck <> '' then
+    if public.ver_estadia(v_ck) is null then raise exception 'link'; end if;
+    select r.data->>'hospedeId' into v_hid from public.reservas r where r.data->>'ck' = v_ck and r.data->>'status' in ('confirmada','hospedado') limit 1;
+    if length(v_tel) in (12,13) and left(v_tel,2)='55' then v_tel := substr(v_tel,3); end if;
+    if length(v_tel) not between 10 and 11 then v_tel := ''; end if;
+    update public.hospedes h set data = h.data || jsonb_strip_nulls(jsonb_build_object('nome',v_nome,'documento',nullif(v_doc,''),'nascimento',nullif(v_nas,''),'cidade',nullif(v_cid,''),
+      'telefone',case when coalesce(h.data->>'telefone','')='' then nullif(v_tel,'') end)), atualizado = now() where h.id = v_hid;
+    update public.reservas r set data = r.data || jsonb_build_object('precheckin',v_agora,'obs',left(btrim(concat_ws(' ',nullif(r.data->>'obs',''),nullif(v_obs,''))),800)), atualizado = now()
+     where r.data->>'ck' = v_ck and r.data->>'status' in ('confirmada','hospedado') and not (r.data ? 'precheckin');
+    if found then insert into public.atividades(id,data) values (replace(gen_random_uuid()::text,'-',''),jsonb_build_object('quando',v_agora,'por',null,'nome','Link de check-in','texto','Check-in online de '||v_nome)); end if;
+    return jsonb_build_object('tipo','checkin','estadia',public.ver_estadia(v_ck));
+  end if;
+
   if length(v_tel) not between 10 and 13 then raise exception 'telefone'; end if;
   if length(v_tel) in (12,13) and left(v_tel,2)='55' then v_tel := substr(v_tel,3); end if;
   begin v_ent := (d->>'entrada')::date; v_sai := (d->>'saida')::date; exception when others then raise exception 'datas'; end;
@@ -237,14 +274,15 @@ begin
     if lower(v_h->>'nome') <> lower(v_nome) then v_obs := btrim('Quem preencheu: '||v_nome||'. '||v_obs); end if;
     update public.hospedes h set data = h.data || (select coalesce(jsonb_object_agg(e.key,e.value),'{}'::jsonb) from jsonb_each(v_novo) e where e.value <> '""'::jsonb and coalesce(h.data->>e.key,'')=''), atualizado = now() where h.id = v_hid;
   end if;
+  v_ck := replace(gen_random_uuid()::text,'-','');
   v_grupo := case when cardinality(v_ids) > 1 then v_nome||' ('||cardinality(v_ids)||' quartos, '||to_char(v_ent,'DD/MM')||')' else '' end;
   for i in 1..cardinality(v_ids) loop
     insert into public.reservas(id,data) values (replace(gen_random_uuid()::text,'-',''), jsonb_build_object('status','confirmada','online',v_agora,'precheckin',v_agora,'hospedeId',v_hid,'quartoId',v_ids[i],'entrada',v_ent::text,'saida',v_sai::text,
-      'hospedes',v_ps[i],'diaria',v_ps[i]*v_pp,'pago',0,'obs',v_obs,'criado',v_hoje::text,'criadoPor',null,'grupo',v_grupo));
+      'hospedes',v_ps[i],'diaria',v_ps[i]*v_pp,'pago',0,'obs',v_obs,'criado',v_hoje::text,'criadoPor',null,'grupo',v_grupo,'ck',v_ck,'quem',v_nome));
   end loop;
   insert into public.atividades(id,data) values (replace(gen_random_uuid()::text,'-',''),jsonb_build_object('quando',v_agora,'por',null,'nome','Link de check-in','texto','Reserva de '||v_nome||' no quarto '||array_to_string(v_nums,', ')||' ('||to_char(v_ent,'DD/MM')||' a '||to_char(v_sai,'DD/MM')||'), falta o sinal'));
   v_total := v_n*v_pes*v_pp; v_sinal := round(v_total*(v_val->>'sinal')::numeric/100,2);
-  return jsonb_build_object('tipo','reserva','total',v_total,'sinal',v_sinal,'pct',(v_val->>'sinal')::numeric);
+  return jsonb_build_object('tipo','reserva','total',v_total,'sinal',v_sinal,'pct',(v_val->>'sinal')::numeric,'ck',v_ck,'estadia',public.ver_estadia(v_ck));
 end $$;
 revoke execute on function public.fazer_checkin(jsonb), public.valores_publicos() from public;
 grant execute on function public.fazer_checkin(jsonb), public.valores_publicos() to anon, authenticated;

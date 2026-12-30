@@ -32,6 +32,8 @@ button:disabled{opacity:.6}.zap{background:#1a7a42}
 .ck{display:flex;align-items:center;gap:12px;min-height:54px}.ck input{-webkit-appearance:auto;appearance:auto;width:26px;height:26px;min-height:0;flex:none;accent-color:#1b3f8b}
 .val{background:#e4edf9;border-radius:18px;padding:18px 20px;display:grid;gap:4px}.val b{font-size:26px;color:#1b3f8b}.val small{font-size:15px;color:#33496f}
 .res{background:#e4edf9;border-radius:14px;padding:14px 18px;display:grid;gap:8px;text-align:left}.res div{display:flex;justify-content:space-between;gap:12px}.res b{text-align:right}
+.apto{background:#1b3f8b;color:#fff;border-radius:18px;padding:18px;display:grid;gap:2px}.apto b{font:400 46px/1.1 Marcellus,Georgia,serif}.apto.v b{font-size:34px}.apto small{font-size:17px;color:#dce9f7}
+.lk{background:none;color:#1b3f8b;min-height:48px;text-decoration:underline}.dica{font-size:16px;color:#4f6283}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -39,18 +41,20 @@ button:disabled{opacity:.6}.zap{background:#1a7a42}
 <header><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 60V29a22 22 0 0 1 44 0v31z" fill="#1B3F8B"/><path d="M27.2 15.6 26.6 11l2.7 2 2.7-3.6 2.7 3.6 2.7-2-.6 4.6z" fill="#fff"/><path d="M32 15.5c-6.5 0-9.5 5-9.7 11.5-.3 6-3.3 11-5.8 28h31c-2.5-17-5.5-22-5.8-28-.2-6.5-3.2-11.5-9.7-11.5z" fill="#fff"/><path d="M32 18.6c-3.8 0-5.7 3.2-5.7 6.9 0 4 2.1 6.6 5.7 6.6s5.7-2.6 5.7-6.6c0-3.7-1.9-6.9-5.7-6.9z" fill="#4A86C5"/><ellipse cx="32" cy="25.6" rx="4" ry="4.9" fill="#DCE9F7"/><path d="M28.4 33c2.3-1.1 4.9-1.1 7.2 0L38.6 55H25.4z" fill="#DCE9F7"/><path d="M32 34.8c1.4 1.7 2.3 4.6 2.3 7l-.6 2.3h-3.4l-.6-2.3c0-2.4.9-5.3 2.3-7z" fill="#1B3F8B"/><rect x="16" y="55.6" width="32" height="3" rx="1.5" fill="#4A86C5"/></svg>
 <h1>Hotel Nossa Senhora das Dores</h1><p id="sub">Faça aqui a sua reserva ou o check-in, em um minuto.</p></header>
 <main>
+<p class="val" id="av" role="status" hidden></p>
 <form id="f" novalidate>
+<div class="res" id="rv" hidden></div>
 <fieldset><legend>Seus dados</legend>
 <label>Nome completo<input name="nome" autocomplete="name" maxlength="120" required></label>
-<label>WhatsApp com DDD<input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(88) 90000-0000" maxlength="20" required></label>
+<label id="lt">WhatsApp com DDD<input name="telefone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(88) 90000-0000" maxlength="20" required></label>
 <label>Cidade e estado<input name="cidade" placeholder="Ex.: Petrolina/PE" maxlength="80"></label>
 <label>CPF ou RG <small>Opcional. Sai no seu recibo.</small><input name="documento" maxlength="20"></label>
 <label>Data de nascimento <small>Opcional</small><input name="nascimento" type="date"></label>
 </fieldset>
-<fieldset><legend>Sua viagem</legend>
-<div class="dois"><label>Chegada<input name="entrada" type="date" required></label><label>Saída<input name="saida" type="date" required></label></div>
-<div><p id="lp" style="font-weight:600;margin-bottom:6px">Quantas pessoas?</p><div class="qt" role="group" aria-labelledby="lp"><button type="button" id="menos" aria-label="Uma pessoa a menos">−</button><output id="np" aria-live="polite">2 pessoas</output><button type="button" id="mais" aria-label="Uma pessoa a mais">+</button></div></div>
-<label class="ck"><input type="checkbox" name="terreo" value="1"><span>Prefiro quarto no térreo, sem escada</span></label>
+<fieldset><legend id="lv">Sua viagem</legend>
+<div class="dois" id="dd"><label>Chegada<input name="entrada" type="date" required></label><label>Saída<input name="saida" type="date" required></label></div>
+<div id="dp"><p id="lp" style="font-weight:600;margin-bottom:6px">Quantas pessoas?</p><div class="qt" role="group" aria-labelledby="lp"><button type="button" id="menos" aria-label="Uma pessoa a menos">−</button><output id="np" aria-live="polite">2 pessoas</output><button type="button" id="mais" aria-label="Uma pessoa a mais">+</button></div></div>
+<label class="ck" id="dt"><input type="checkbox" name="terreo" value="1"><span>Prefiro quarto no térreo, sem escada</span></label>
 <label>Algum pedido? <small>Crianças, horário de chegada, nome da caravana.</small><textarea name="obs" maxlength="400"></textarea></label>
 </fieldset>
 <div class="val" id="v" aria-live="polite" hidden></div>
@@ -59,35 +63,56 @@ button:disabled{opacity:.6}.zap{background:#1a7a42}
 <button id="b">Enviar</button>
 <p class="priv">Seus dados são usados só pelo hotel, para a sua reserva. Para corrigir ou apagar, fale com a gente no WhatsApp. Não pedimos senha nem dados de cartão.</p>
 </form>
-<section class="fim" id="ok" hidden tabindex="-1"><h2 id="ot"></h2><p id="op"></p><div class="res" id="or" hidden></div><a class="bt zap" id="z" target="_blank" rel="noopener">Falar com o hotel no WhatsApp</a></section>
+<section class="fim" id="ok" hidden tabindex="-1"><h2 id="ot"></h2><div class="apto" id="ap" hidden></div><p id="op"></p><div class="res" id="or" hidden></div><a class="bt zap" id="z" rel="noopener">Falar com o hotel no WhatsApp</a><p class="dica" id="ct" hidden></p><button type="button" class="lk" id="fq" hidden>Ficar mais um pouco nesta tela</button><p class="dica" id="dg" hidden>Guarde o link desta página: por ele você vê a sua estadia quando quiser.</p></section>
 </main>
 <script>
 const U='https://wenznyaksdpaajbjoqhs.supabase.co/rest/v1/rpc/',K='sb_publishable_TzGSqaP1G_EdBOwN3z5I5A_1fT567gp',$=i=>document.getElementById(i),f=$('f');let p=2,val=null;const brl=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),chama=(n,c)=>fetch(U+n,{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify(c)});
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),mais1=s=>{const[a,m,d]=s.split('-').map(Number);return ymd(new Date(a,m-1,d+1))},br=s=>s.split('-').reverse().join('/');
 f.entrada.min=ymd(new Date());f.saida.min=mais1(f.entrada.min);f.nascimento.max=f.entrada.min;
 const nts=()=>{const[a,b]=[f.entrada.value,f.saida.value];return a&&b&&b>a?Math.round((Date.parse(b)-Date.parse(a))/864e5):0};
-function mostra(){const n=nts();$('v').hidden=!(val&&n);if(!val||!n)return;const t=n*p*val.pessoa;$('v').innerHTML=`<span>${n} noite${n===1?'':'s'}, ${p} pessoa${p===1?'':'s'}</span><b>${brl(t)}</b><small>${brl(val.pessoa)} por pessoa, por noite. Sinal de ${val.sinal}% para garantir: ${brl(t*val.sinal/100)}. Se você já tem reserva, vale o valor combinado.</small>`}
+function mostra(){const n=nts();$('v').hidden=!(val&&n)||!!ck;if(!val||!n)return;const t=n*p*val.pessoa;$('v').innerHTML=`<span>${n} noite${n===1?'':'s'}, ${p} pessoa${p===1?'':'s'}</span><b>${brl(t)}</b><small>${brl(val.pessoa)} por pessoa, por noite. Sinal de ${val.sinal}% para garantir: ${brl(t*val.sinal/100)}. Se você já tem reserva, vale o valor combinado.</small>`}
 chama('valores_publicos',{}).then(r=>r.ok?r.json():null).then(j=>{val=j;mostra()}).catch(()=>{});f.saida.onchange=mostra;
 f.entrada.onchange=()=>{if(!f.entrada.value)return;f.saida.min=mais1(f.entrada.value);if(f.saida.value&&f.saida.value<=f.entrada.value)f.saida.value=f.saida.min;mostra()};
 const pes=n=>{p=Math.max(1,Math.min(200,p+n));$('np').textContent=p+(p===1?' pessoa':' pessoas');mostra()};$('menos').onclick=()=>pes(-1);$('mais').onclick=()=>pes(1);
 const falha=(t,c)=>{$('e').textContent=t;if(c)c.focus();return false};
-f.onsubmit=async ev=>{ev.preventDefault();$('e').textContent='';const d=Object.fromEntries(new FormData(f)),tel=d.telefone.replace(/\D/g,'');
+let ck=(new URLSearchParams(location.search).get('r')||'').replace(/[^\w-]/g,''),est={},tique;
+const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),AND={0:'térreo',1:'1º andar',2:'2º andar'},linhas=l=>l.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+const dia=s=>{const[a,m,d]=s.split('-').map(Number);return new Date(a,m-1,d).toLocaleDateString('pt-BR',{weekday:'long'}).replace('-feira','')+', '+br(s)},lista=l=>l.length>1?l.slice(0,-1).join(', ')+' e '+l.at(-1):l[0];
+function para(){clearInterval(tique);$('ct').hidden=$('fq').hidden=true}$('fq').onclick=para;$('z').onclick=para;
+// mostra o final e, logo depois de preencher, abre o WhatsApp do hotel sozinho
+function fim(t,h,m,bt,vai){$('ot').textContent=t;$('op').innerHTML=h;$('z').textContent=bt;$('z').href='https://wa.me/5588996151619?text='+encodeURIComponent(m);
+  f.hidden=true;$('sub').hidden=true;$('av').hidden=true;$('ok').hidden=false;$('ok').focus();scrollTo(0,0);para();
+  if(vai){let n=12;const c=()=>$('ct').textContent=`O WhatsApp abre sozinho em ${n} segundo${n===1?'':'s'}. Lá, é só tocar em enviar.`;c();$('ct').hidden=$('fq').hidden=false;tique=setInterval(()=>{if(--n<1){para();location.href=$('z').href}else c()},1000)}}
+function mostraEstadia(e,nova,vai){const q=e.quartos,um=q.length===1,nums=lista(q.map(x=>x.num)),falta=Math.max(0,e.total-e.pago),sinal=e.online&&e.sinal>0?e.sinal:0,n=Math.round((Date.parse(e.saida)-Date.parse(e.entrada))/864e5);
+  $('ap').className='apto'+(um?'':' v');$('ap').innerHTML=`<small>${um?'Seu apartamento':'Seus apartamentos'}</small><b>${esc(nums)}</b><small>${q.every(x=>x.andar===q[0].andar)?esc(AND[q[0].andar]||''):q.map(x=>`${esc(x.num)}: ${esc(AND[x.andar]||'')}`).join(' · ')}</small>`;$('ap').hidden=false;
+  const l=[['Nome',e.nome],['Chegada',dia(e.entrada)],['Saída',dia(e.saida)],['Noites',n],['Pessoas',e.pessoas],['Total',brl(e.total)]];if(e.pago>0)l.push(['Já pago',brl(e.pago)]);l.push(sinal?[`Sinal (${e.pct}%)`,brl(sinal)]:falta>0?['Falta pagar',brl(falta)]:['Pagamento','Completo']);l.push(['Endereço','Rua Padre Cícero, 56, Centro']);
+  $('or').innerHTML=linhas(l);$('or').hidden=false;$('dg').hidden=false;
+  const m=`${nova?'🙏 *Fiz a minha reserva pelo link!*':vai?'✅ *Check-in online feito!*':'Olá! Sobre a minha estadia:'}\n\nNome: ${e.nome}\n${um?'Apartamento':'Apartamentos'}: ${nums}\nChegada: ${br(e.entrada)}\nSaída: ${br(e.saida)}\nPessoas: ${e.pessoas}\nTotal: ${brl(e.total)}\n${sinal?`\nQuero pagar o sinal de ${brl(sinal)} para garantir.`:falta>0?`Falta pagar: ${brl(falta)}`:'Pagamento completo'}\n\nMinha estadia: ${location.origin}/checkin?r=${ck}`;
+  fim(nova?'Reserva feita!':vai?'Check-in feito!':'Sua estadia',sinal?`Separamos ${um?'o seu apartamento':'os seus apartamentos'}. <b>Para garantir, falta o sinal de ${brl(sinal)}.</b> Combine o pagamento com o hotel no WhatsApp.`:vai?'Está tudo certo. Na chegada, é só dizer o seu nome na recepção.':'Estes são os dados da sua reserva. Na chegada, é só dizer o seu nome na recepção.',m,sinal?'Pagar o sinal pelo WhatsApp':vai?'Enviar confirmação no WhatsApp':'Falar com o hotel no WhatsApp',vai)}
+function semLink(){ck='';est={};$('av').textContent='Este link não vale mais. Se você já tem reserva, peça um novo ao hotel no WhatsApp: (88) 99615-1619. Se quiser fazer outra, é só preencher.';$('av').hidden=false;$('rv').hidden=true;for(const i of['lt','dd','dp','dt'])$(i).hidden=false;$('lv').textContent='Sua viagem';$('b').textContent='Enviar';scrollTo(0,0)}
+// link pessoal: a reserva já existe, então não pergunta datas nem número de pessoas
+async function abre(){if(!ck)return;f.hidden=true;$('sub').textContent='Abrindo a sua reserva…';let e;
+  try{const r=await chama('ver_estadia',{k:ck});if(!r.ok)throw 0;e=await r.json()}catch(_){$('sub').textContent='';$('av').textContent='Não foi possível abrir a sua reserva. Confira a internet e abra o link de novo.';$('av').hidden=false;return}
+  if(!e){f.hidden=false;$('sub').textContent='Faça aqui a sua reserva ou o check-in, em um minuto.';return semLink()}
+  est=e;if(e.feito)return mostraEstadia(e,false,false);
+  $('sub').textContent='Confira os seus dados e faça o check-in, em um minuto.';f.nome.value=e.nome||'';f.cidade.value=e.cidade||'';$('lt').hidden=e.tel;for(const i of['dd','dp','dt'])$(i).hidden=true;$('lv').textContent='Sua chegada';
+  $('rv').innerHTML=linhas([['Chegada',dia(e.entrada)],['Saída',dia(e.saida)],['Pessoas',e.pessoas]]);$('rv').hidden=false;$('b').textContent='Fazer check-in';f.hidden=false}
+f.onsubmit=async ev=>{ev.preventDefault();$('e').textContent='';const d=Object.fromEntries(new FormData(f)),tel=(d.telefone||'').replace(/\D/g,'');
   if(d.nome.trim().length<3)return falha('Escreva o seu nome completo.',f.nome);
-  if(tel.length<10||tel.length>13)return falha('Confira o WhatsApp: precisa do DDD e do número.',f.telefone);
-  if(!d.entrada||d.entrada<ymd(new Date()))return falha('Escolha a data de chegada.',f.entrada);
-  if(!d.saida||d.saida<=d.entrada)return falha('A saída precisa ser depois da chegada.',f.saida);
+  if(!(ck&&est.tel)&&(tel.length<10||tel.length>13))return falha('Confira o WhatsApp: precisa do DDD e do número.',f.telefone);
+  if(!ck){if(!d.entrada||d.entrada<ymd(new Date()))return falha('Escolha a data de chegada.',f.entrada);
+  if(!d.saida||d.saida<=d.entrada)return falha('A saída precisa ser depois da chegada.',f.saida)}
   d.pessoas=String(p);const b=$('b');b.disabled=true;b.textContent='Enviando…';
-  try{const r=await chama('fazer_checkin',{d}),j=await r.json();if(!r.ok){if(j&&j.message==='datas'){falha('Confira as datas de chegada e saída.',f.entrada);throw 1}throw 0}
-    const base=`Chegada: ${br(d.entrada)}\nSaída: ${br(d.saida)}\nPessoas: ${p}`,nome=d.nome.trim();let m;
-    if(j.tipo==='reserva'){$('ot').textContent='Reserva feita!';$('op').innerHTML=`Separamos o seu quarto. <b>Para garantir, falta o sinal de ${brl(j.sinal)}.</b> Chame o hotel no WhatsApp para combinar o pagamento.`;
-      $('or').innerHTML=[['Chegada',br(d.entrada)],['Saída',br(d.saida)],['Pessoas',p],['Total',brl(j.total)],[`Sinal (${j.pct}%)`,brl(j.sinal)]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');$('or').hidden=false;
-      $('z').textContent='Pagar o sinal pelo WhatsApp';m=`Olá! Sou ${nome} e fiz a minha reserva pelo link.\n${base}\nTotal: ${brl(j.total)}\n\nQuero pagar o sinal de ${brl(j.sinal)} para garantir.`}
-    else if(j.tipo==='checkin'){$('ot').textContent='Check-in recebido!';$('op').textContent='Seus dados já estão com o hotel. Na chegada, é só dizer o seu nome na recepção.';m=`Olá! Sou ${nome} e fiz o check-in online.\n${base}`}
-    else{$('ot').textContent='Pedido recebido!';$('op').innerHTML='O hotel vai conferir os quartos para essas datas e responder no WhatsApp. <b>A reserva ainda não está garantida.</b>';m=`Olá! Sou ${nome} e pedi uma reserva pelo link.\n${base}\n\nVocês têm vaga?`}
-    $('z').href='https://wa.me/5588996151619?text='+encodeURIComponent(m);
-    f.hidden=true;$('sub').hidden=true;$('ok').hidden=false;$('ok').focus();scrollTo(0,0)
+  if(ck)d.r=ck;
+  try{const r=await chama('fazer_checkin',{d}),j=await r.json();if(!r.ok){if(j&&j.message==='datas'){falha('Confira as datas de chegada e saída.',f.entrada);throw 1}if(j&&j.message==='link'){semLink();throw 1}throw 0}
+    const nome=d.nome.trim(),base=`Chegada: ${br(d.entrada||'')}\nSaída: ${br(d.saida||'')}\nPessoas: ${p}`;
+    if(j.ck){ck=j.ck;try{history.replaceState(null,'','?r='+ck)}catch(_){}}
+    if(j.estadia){mostraEstadia(j.estadia,j.tipo==='reserva',true)}
+    else if(j.tipo==='checkin')fim('Check-in recebido!','Seus dados já estão com o hotel. <b>Envie a confirmação no WhatsApp</b> e a gente responde com o número do seu apartamento.',`✅ *Check-in online feito!*\n\nNome: ${nome}\n${base}\n\nQual é o número do meu apartamento?`,'Enviar confirmação no WhatsApp',true);
+    else fim('Pedido recebido!','O hotel vai conferir os quartos para essas datas e responder no WhatsApp. <b>A reserva ainda não está garantida.</b>',`Olá! Sou ${nome} e pedi uma reserva pelo link.\n${base}\n\nVocês têm vaga?`,'Falar com o hotel no WhatsApp',true);
   }catch(x){if(x!==1)falha('Não foi possível enviar. Confira a internet e tente de novo, ou fale com a gente: (88) 99615-1619.')}
-  b.disabled=false;b.textContent='Enviar'};
+  b.disabled=false;b.textContent=ck?'Fazer check-in':'Enviar'};
+abre();
 </script>
 </body>
 </html>
