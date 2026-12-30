@@ -292,6 +292,7 @@ input[type=date],input[type=month],input[type=time]{-webkit-appearance:none;appe
 .fg select{text-align-last:right;cursor:pointer}
 .zapb{display:flex;align-items:center;justify-content:center;gap:8px}.big.zapb,#shB .big.zapb{background:#1f8a4c;color:#fff}#shB .big.zapb.done{background:var(--card2);color:var(--ok)}.zapb .i{width:20px;height:20px}
 .act.zapb{background:#1f8a4c;color:#fff}.act.zapb.alt{background:var(--card2);color:var(--ok)}.act.zapb .i{display:none}
+.mta{width:100%;font:inherit;font-size:16px;line-height:1.4;padding:12px 14px;border:0;border-radius:14px;background:var(--card);color:inherit;resize:vertical}.mvg{display:grid;gap:4px;padding:14px 16px;border-radius:16px;background:var(--card);}.mvg b{font-size:19px;color:var(--ok)}.mvg.nao b{color:var(--bad)}.mpr{background:var(--card);border-radius:16px;padding:14px 16px;line-height:1.45;font-size:15px;overflow-wrap:anywhere}
 .avl{text-align:center;justify-items:center}.sino{width:60px;height:60px;border-radius:50%;background:#f5b70033;color:var(--warn);display:grid;place-items:center;margin:0 auto 8px}.sino .i{width:30px;height:30px}.avr{align-items:flex-start}.avr .t small{white-space:normal}.avc{margin-bottom:18px;border:1.5px solid #f5b70088}.avc.ok{border-color:transparent}.avc h2{display:flex;align-items:center;gap:8px}.avc h2 .i{width:22px;height:22px;color:var(--warn)}.avc.ok h2 .i{color:var(--ok)}.avc .rowi{padding-left:12px;padding-right:12px}.avc .avb .act.alt,.avc .avr .ini{background:var(--card)}.avr .t small.sf{display:block;color:var(--warn);font-weight:600}.avb{display:flex;gap:8px;margin-top:10px}.avb .act{min-height:44px;padding:0 18px;font-size:15px}
 .ini.lr{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.ini.lr b{font-size:17px}.ini.lr small{font-size:9.5px;font-weight:600}.ini.lr.urg{background:#f5b70033;color:var(--warn)}
 .fg input::placeholder,.fg textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
@@ -499,7 +500,7 @@ V.reservas=()=>{
   rs=rs.filter(F[fres]);const b=busca.toLowerCase();
   if(b)rs=rs.filter(r=>hosp(r.hospedeId).nome.toLowerCase().includes(b)||String(qto(r.quartoId).numero).includes(b));
   rs.sort((a,c)=>fres==='finalizadas'||fres==='canceladas'?c.entrada.localeCompare(a.entrada):a.entrada.localeCompare(c.entrada));
-  return head('Reservas','',nova)+blocoCadastros()+listaOnline()+listaOrc()+`<div class="tools">${srch('Buscar hóspede ou quarto')}</div><div class="tools">${seg('fres',[['ativas','Ativas'],['hoje','Hoje'],['hospedados','Hospedados'],['futuras','Futuras'],['finalizadas','Finalizadas'],['canceladas','Canceladas']],fres)}</div>
+  return head('Reservas','',nova)+`<button type="button" class="big zapb" data-a="colarMsg" style="width:100%;margin-bottom:16px">${I(IC.zap)}Colar mensagem do cliente</button>`+listaOrc()+listaOnline()+blocoCadastros()+`<div class="tools">${srch('Buscar hóspede ou quarto')}</div><div class="tools">${seg('fres',[['ativas','Ativas'],['hoje','Hoje'],['hospedados','Hospedados'],['futuras','Futuras'],['finalizadas','Finalizadas'],['canceladas','Canceladas']],fres)}</div>
   <p class="gh"><span>${rs.length} reserva(s)</span></p><div class="group">${rs.slice(0,200).map(r=>resRow(r)).join('')||'<p class="empty">Nenhuma reserva aqui.</p>'}</div>`;
 };
 /* cadastros que o próprio cliente preenche pelo link */
@@ -513,7 +514,7 @@ const listaOnline=()=>{const l=aguardando();return l.length?`<p class="gh"><span
 const diaOrc=d=>`${br(d)}/${d.slice(0,4)} (${DIASX[parse(d).getDay()]})`;
 const DIASX=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 function textoOrc(o){const n=noites(o.entrada,o.saida),sn=pctSinal(),si=cent(o.total*sn/100),nm=(o.nome||'').split(' ')[0];
-  return `Olá${nm?', '+nm:''}! 🙏 Segue o orçamento da sua hospedagem no ${hotel().nome}:\n\n📅 Chegada: ${diaOrc(o.entrada)}\n📅 Saída: ${diaOrc(o.saida)}\n👥 ${o.pessoas} pessoa${o.pessoas===1?'':'s'}, ${n} noite${n===1?'':'s'}\n💙 ${brl(o.pp)} por pessoa, por noite\n\n*Total: ${brl(o.total)}*\nSinal para garantir (${sn}%): ${brl(si)}\n\nIncluso: ar-condicionado, banheiro no quarto, TV, Wi-Fi, roupa de cama e cozinha para usar.\n\nPosso reservar para você? É só responder *SIM*. O quarto fica garantido depois do sinal.`}
+  return `Olá${nm?', '+nm:''}! 🙏 ${o.vaga?`*Temos vaga para essas datas!* Segue o orçamento no ${hotel().nome}`:`Segue o orçamento da sua hospedagem no ${hotel().nome}`}:\n\n📅 Chegada: ${diaOrc(o.entrada)}\n📅 Saída: ${diaOrc(o.saida)}\n👥 ${o.pessoas} pessoa${o.pessoas===1?'':'s'}, ${n} noite${n===1?'':'s'}${o.vaga&&o.quartos.length?`\n🛏️ ${o.quartos.length} quarto${o.quartos.length===1?'':'s'}`:''}\n💙 ${brl(o.pp)} por pessoa, por noite\n\n*Total: ${brl(o.total)}*\nSinal para garantir (${sn}%): ${brl(si)}\n\nIncluso: ar-condicionado, banheiro no quarto, TV, Wi-Fi, roupa de cama e cozinha para usar.\n\nPosso reservar para você? É só responder *SIM*. O quarto fica garantido depois do sinal.`}
 const orcs=()=>arr('orcamentos').filter(o=>o.entrada>=hoje()).sort((a,b)=>String(b.criado).localeCompare(String(a.criado)));
 const listaOrc=()=>{const l=orcs();return l.length?`<p class="gh"><span>Orçamentos esperando resposta (${l.length})</span></p><div class="group" style="margin-bottom:18px">${l.map(o=>`<div class="rowi" role="button" tabindex="0" data-a="verOrc" data-id="${esc(o.id)}"><div class="ini">${esc(o.nome?iniciais(o.nome):'?')}</div><div class="t"><b>${esc(o.nome||'Cliente sem nome')}</b><small>${br(o.entrada)} a ${br(o.saida)} · ${o.pessoas} pessoa${o.pessoas===1?'':'s'} · enviado em ${br(o.criado)}</small></div><span class="pill warn">${brl(o.total)}</span>${I(IC.chev).replace('class="i"','class="i chev"')}</div>`).join('')}</div>`:''};
 function verOrc(id){const o=S.orcamentos[id];if(!o)return;const n=noites(o.entrada,o.saida);
@@ -521,6 +522,66 @@ function verOrc(id){const o=S.orcamentos[id];if(!o)return;const n=noites(o.entra
   <div class="group">${[['Viagem',`${br(o.entrada)} a ${br(o.saida)}, ${n} noite${n===1?'':'s'}`],['Pessoas',o.pessoas],['Total',brl(o.total)],['Sinal',brl(cent(o.total*pctSinal()/100))],['WhatsApp',o.telefone],['Observações',o.obs]].filter(x=>x[1]).map(([a,b])=>`<div class="rowi"><div class="t"><small>${a}</small><b style="white-space:normal">${esc(b)}</b></div></div>`).join('')}</div>
   <button type="button" class="big" data-a="orcSim" data-id="${esc(id)}">Cliente quer: fazer a reserva</button><button type="button" class="big alt" data-a="orcZap" data-id="${esc(id)}">Enviar de novo</button>${btnDel('delOrc',id,'Cliente não quis')}
   <p class="note" style="margin:0 4px">O orçamento não ocupa quarto. Se demorar, outro cliente pode reservar.</p>`,null)}
+/* colar a mensagem do cliente: lê os dados, confere vaga e monta a resposta */
+const MESN=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function lerData(t,base){t=String(t||'').toLowerCase();let d,m,a,x;
+  if(x=t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/)){a=+x[1];m=+x[2];d=+x[3]}
+  else if(x=t.match(/(\d{1,2})\s*[\/.\-]\s*(\d{1,2})(?:\s*[\/.\-]\s*(\d{2,4}))?/)){d=+x[1];m=+x[2];a=x[3]?+x[3]:0}
+  else if(x=t.match(/(\d{1,2})º?\s*(?:de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*(?:\s*(?:de\s+)?(\d{4}))?/)){d=+x[1];m=MESN.indexOf(x[2])+1;a=x[3]?+x[3]:0}
+  else return'';
+  if(a&&a<100)a+=2000;const mk=y=>{const q=new Date(y,m-1,d);return q.getMonth()===m-1&&q.getDate()===d?ymd(q):''};
+  if(a)return mk(a);const b=base||hoje();let r=mk(+b.slice(0,4));if(r&&r<b)r=mk(+b.slice(0,4)+1);return r}
+function lerMsg(txt){
+  const t=String(txt||'').replace(/[*_~]/g,'').replace(/\u00a0/g,' '),L=t.split(/\n/).map(x=>x.trim());
+  const campo=re=>{for(const l of L){const m=l.match(/^[^\p{L}\d]*([^:]{2,45}):\s*(.+)$/u);if(m&&re.test(m[1].normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return m[2].trim()}return''};
+  const DT='(\\d{1,2}\\s*[\\/.]\\s*\\d{1,2}(?:\\s*[\\/.]\\s*\\d{2,4})?|\\d{1,2}º?\\s*(?:de\\s+)?(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)[a-zç]*(?:\\s*de\\s*\\d{4})?)';
+  let e=lerData(campo(/chegada|entrada|check-?in/i)),sd=campo(/saida|check-?out|partida/i),sa=lerData(sd,e);
+  if(!e||!sa){const p=t.match(new RegExp('(?:de|do dia|dia|entre)?\\s*'+DT+'\\s*(?:a|à|até|ate|ao|e|-)\\s*(?:o\\s+)?(?:dia\\s+)?'+DT,'i'));if(p){e=e||lerData(p[1]);sa=sa||lerData(p[2],e)}}
+  if(!e||!sa){const p=t.match(/dia\s*(\d{1,2})\s*(?:a|ao|até|ate|à)\s*(?:o\s+)?(?:dia\s*)?(\d{1,2})\s*de\s*([a-zç]{3,9})/i);if(p){e=e||lerData(p[1]+' de '+p[3]);sa=sa||lerData(p[2]+' de '+p[3],e)}}
+  if(!e||!sa){const td=[...t.matchAll(new RegExp(DT,'gi'))].map(m=>m[1]);if(!e&&td[0]){e=lerData(td[0]);if(!sa&&td[1])sa=lerData(td[1],e)}else if(e&&!sa)sa=td.map(x=>lerData(x,e)).find(x=>x>e)||''}
+  const nt=t.match(/(\d{1,2})\s*(?:noites?|di[aá]rias?)/i);if(e&&!sa&&nt)sa=addD(e,+nt[1]);
+  const num=x=>{const m=String(x).match(/\d+/);return m?+m[0]:0};
+  const NU={uma:1,um:1,duas:2,dois:2,tres:3,'três':3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10};
+  const solto=re=>{const m=t.match(re);return m?(NU[m[1].toLowerCase()]||num(m[1])):0},NN='(\\d{1,3}|uma?|duas|dois|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez)';
+  let pes=num(campo(/pessoas|hospedes|adultos/i))||solto(new RegExp(NN+'\\s*(?:pessoas?|h[oó]spedes?|adultos?)','i')),qs=num(campo(/quartos?/i))||solto(new RegExp(NN+'\\s*quartos?','i'));
+  let tel=campo(/telefone|whats|celular|contato|fone/i);if(!tel){const m=t.match(/(?:\+?55\s*)?\(?\d{2}\)?\s*9?\s*\d{4}[\s.-]?\d{4}/);tel=m&&m[0].replace(/\D/g,'').length>=10?m[0].trim():''}
+  let nome=campo(/^(nome|hospede|responsavel)/i);if(!nome){const m=t.match(/(?:meu nome é|me chamo|sou (?:o |a )?)\s*([\p{Lu}][\p{L}']+(?:\s+(?:d[aeo]s?\s+)?[\p{Lu}][\p{L}']+){0,4})/u);nome=m?m[1]:''}
+  return{nome,cidade:campo(/cidade|de onde|vem de/i),telefone:tel,documento:campo(/cpf|\brg\b|documento/i),entrada:e,saida:sa,pessoas:pes,quartos:qs,obs:campo(/observa|pedido|obs/i),crianca:/crian[cç]a|beb[eê]/i.test(t)}}
+/* escolhe os quartos livres: tenta a quantidade pedida; se não couber, usa mais quartos */
+function separaQuartos(e,sa,pes,k){
+  const lv=quartos().filter(q=>q.status!=='indisponivel'&&q.status!=='manutencao'&&!conflito(q.id,e,sa)).map(q=>({id:q.id,numero:q.numero,c:Number(q.capacidade)||0})).sort((a,b)=>a.c-b.c);
+  for(let n=Math.max(1,Math.min(k||1,pes));n<=lv.length;n++){const disp=[...lv],out=[];let r=pes;
+    for(let i=0;i<n;i++){const alvo=Math.ceil(r/(n-i));let j=disp.findIndex(q=>q.c>=alvo);if(j<0)j=disp.length-1;const q=disp.splice(j,1)[0];out.push(q);r=Math.max(0,r-q.c)}
+    if(r<=0)return{ok:true,quartos:out.sort((a,b)=>Number(a.numero)-Number(b.numero))}}
+  return{ok:false,quartos:[],cabem:lv.reduce((a,q)=>a+q.c,0)}}
+function colarMsg(){
+  let id='',v=null,cr=false;
+  sheet('Mensagem do cliente',`<div class="rsec"><p class="note" style="margin:0 4px 10px">Copie a mensagem do romeiro no WhatsApp e cole aqui.</p><button type="button" class="big alt" data-m="colar" style="width:100%;margin-bottom:10px">Colar mensagem</button><textarea id="mT" class="mta" rows="6" placeholder="Nome, chegada, saída, pessoas..." aria-label="Mensagem do cliente"></textarea></div><div id="mF"></div><div id="mR"></div>`,null);
+  const fm=$('#shB'),el=n=>fm.querySelector(`[name="${n}"]`),val=n=>(el(n)?.value||'').trim();
+  const campos=()=>{$('#mF').innerHTML=v?`<div class="rsec"><p class="rlab">Confira os dados</p><div class="fg">${F('mnome','Nome',v.nome)}${F('mtel','WhatsApp',v.telefone,'tel','placeholder="Opcional"')}${F('mcid','Cidade',v.cidade)}</div><div class="fg">${F('ment','Chegada',v.entrada,'date')}${F('msai','Saída',v.saida,'date')}${F('mpes','Pessoas',v.pessoas||'','number','min="1" max="200" inputmode="numeric"')}${F('mqs','Quartos',v.quartos||1,'number','min="1" max="36" inputmode="numeric"')}${F('mpp','Diária/pessoa (R$)',v.pp||porPessoa(),'number','step="0.01" min="0" inputmode="decimal"')}</div>${v.crianca?'<p class="rrom">A mensagem fala em criança. Em Pessoas, conte só quem paga.</p>':''}</div>`:''};
+  const orc=()=>{const e=val('ment'),sa=val('msai'),p=Math.min(200,Number(val('mpes'))||0),k=Number(val('mqs'))||1,pp=Number(val('mpp').replace(',','.'))||0;
+    if(!e)return{falta:'a data de chegada'};if(!sa)return{falta:'a data de saída'};if(sa<=e)return{falta:'uma saída depois da chegada'};if(e<hoje())return{falta:'uma chegada que ainda não passou'};if(!p)return{falta:'quantas pessoas'};if(!pp)return{falta:'o valor da diária'};
+    const sq=separaQuartos(e,sa,p,k),h=chaveTel(val('mtel'))&&jaHosp({telefone:val('mtel')});
+    return{sq,k,o:{nome:val('mnome'),telefone:val('mtel'),cidade:val('mcid'),documento:v.documento||'',hospedeId:h?h.id:'',entrada:e,saida:sa,pessoas:p,quartos:sq.quartos.map(q=>q.id),pp,total:cent(noites(e,sa)*p*pp),obs:v.obs||'',vaga:true,pediu:k,criado:agora()}}};
+  const texto=r=>r.sq.ok?textoOrc(r.o):textoSemVaga(r.o,r.sq.cabem);
+  const res=()=>{if(!v){$('#mR').innerHTML='';return}const r=orc();
+    if(r.falta){$('#mR').innerHTML=`<p class="rcap neg" style="margin:4px">Falta informar ${r.falta}.</p>`;return}
+    const n=r.sq.quartos.length;
+    $('#mR').innerHTML=`<div class="rsec"><div class="mvg ${r.sq.ok?'sim':'nao'}"><b>${r.sq.ok?'Tem vaga':'Não tem vaga'}</b><span>${r.sq.ok?`Quarto${n>1?'s':''} ${r.sq.quartos.map(q=>`${esc(q.numero)} (até ${q.c})`).join(', ')} · total ${brl(r.o.total)}`:r.sq.cabem?`Só cabem ${r.sq.cabem} pessoas nessas datas`:'Tudo ocupado nessas datas'}</span>${r.sq.ok&&n>r.k?`<span>Não cabe em ${r.k} quarto${r.k>1?'s':''}, então separei ${n}.</span>`:''}</div>
+    <p class="rlab" style="margin-top:16px">Resposta para o cliente</p><div class="mpr">${esc(texto(r)).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}</div>
+    <button type="button" class="big zapb" data-m="zap" style="width:100%;margin-top:12px">${I(IC.zap)}Enviar no WhatsApp</button><button type="button" class="big alt" data-m="copiar" style="width:100%;margin-top:10px">Copiar resposta</button>${r.sq.ok?`<button type="button" class="big alt" data-m="reservar" style="width:100%;margin-top:10px">Já fazer a reserva</button>`:''}
+    <p class="note" style="margin:10px 4px 0">${fone(val('mtel'))?'O WhatsApp abre direto na conversa do cliente.':'Sem telefone, o WhatsApp pede para escolher o contato. Se preferir, copie a resposta e cole na conversa.'}</p></div>`};
+  const ler=t=>{v=t.trim()?lerMsg(t):null;id='';campos();res()};
+  const guarda=r=>{if(!r.sq.ok)return;const novo=!id;id=id||uid();save('orcamentos',id,r.o,novo?`Enviou orçamento de ${brl(r.o.total)}${r.o.nome?' para '+r.o.nome:''}`:null)};
+  fm.onclick=async e=>{const b=e.target.closest('[data-m]');if(!b)return;e.preventDefault();const a=b.dataset.m;
+    if(a==='colar'){try{const t=await navigator.clipboard.readText();if(!t.trim())return toast('Copie a mensagem no WhatsApp primeiro');$('#mT').value=t;ler(t)}catch(_){$('#mT').focus();toast('Segure o dedo no campo e toque em Colar')}return}
+    const r=orc();if(r.falta)return res();
+    if(a==='zap'){window.open(`https://wa.me/${fone(r.o.telefone)||''}?text=${encodeURIComponent(texto(r))}`,'_blank','noopener');guarda(r)}
+    else if(a==='copiar'){try{await navigator.clipboard.writeText(texto(r));toast('Resposta copiada. Cole na conversa');guarda(r)}catch(_){prompt('Copie a resposta:',texto(r))}}
+    else if(a==='reservar'){const o=r.o;formRes(null,{orc:id,h:o.hospedeId,nome:o.nome,tel:o.telefone,cid:o.cidade,doc:o.documento,d:o.entrada,s:o.saida,pes:o.pessoas,rooms:o.quartos,pp:o.pp,obs:o.obs})}};
+  fm.oninput=e=>{if(!$('#mR'))return;if(e.target.id==='mT')ler(e.target.value);else res()};fm.onchange=null;
+}
+const textoSemVaga=(o,cabem)=>`Olá${o.nome?', '+o.nome.split(' ')[0]:''}! 🙏 Obrigado por procurar o ${hotel().nome}.\n\nInfelizmente, de ${br(o.entrada)} a ${br(o.saida)} ${cabem?`só temos vaga para ${cabem} pessoa${cabem===1?'':'s'}`:'já estamos com todos os quartos reservados'}.\n\n${cabem?'Quer que eu veja outra data para o grupo todo?':'Você teria outra data? Posso verificar agora mesmo.'}`;
 const cads=()=>arr('cadastros').sort((a,b)=>String(b.criado).localeCompare(String(a.criado)));
 const viagemCad=c=>`${c.entrada&&c.saida?`${br(c.entrada)} a ${br(c.saida)} · `:''}${c.pessoas||1} pessoa${c.pessoas===1?'':'s'}`;
 function blocoCadastros(){const l=cads();
@@ -1006,7 +1067,7 @@ function formRes(id,pre={}){
   }
   function secHosp(){
     if(st.hid&&!st.novo){const h=hosp(st.hid);return `<div class="rsec"><p class="rlab">Hóspede</p><div class="rguest"><div class="ini">${esc(iniciais(h.nome))}</div><div class="t"><b>${esc(h.nome)}</b><small>${esc([h.telefone,h.cidade].filter(Boolean).join(' · ')||'Sem telefone')}</small></div><button type="button" class="act alt" data-r="trocar">Trocar</button></div></div>`}
-    if(st.novo)return `<div class="rsec"><p class="rlab">Novo hóspede</p><div class="fg">${F('nnome','Nome',st.q)}${F('ntel','Telefone',pre.tel||'','tel')}${F('ncid','Cidade/UF')}</div><button type="button" class="rlink" data-r="buscar">Procurar hóspede já cadastrado</button></div>`;
+    if(st.novo)return `<div class="rsec"><p class="rlab">Novo hóspede</p><div class="fg">${F('nnome','Nome',st.q)}${F('ntel','Telefone',pre.tel||'','tel')}${F('ncid','Cidade/UF',pre.cid||'')}</div><button type="button" class="rlink" data-r="buscar">Procurar hóspede já cadastrado</button></div>`;
     return `<div class="rsec"><p class="rlab">Hóspede</p><label class="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC.busca}</svg><input name="hq" placeholder="Digite o nome ou telefone" value="${esc(st.q)}" autocomplete="off"></label><div class="group" id="rList" style="margin-top:8px">${listaH()}</div></div>`;
   }
   function listaH(){
@@ -1047,7 +1108,7 @@ function formRes(id,pre={}){
     for(const qid of st.rooms)if(conflito(qid,st.ent,st.sai,id))return`O quarto ${qto(qid).numero} já está reservado nessas datas.`;
     let hid=st.hid;const fm=$('#shB');
     if(st.novo||!hid){const nome=(fm.nnome?.value||'').trim();if(!nome)return'Escolha ou cadastre o hóspede.';
-      hid=uid();save('hospedes',hid,{nome,telefone:fm.ntel?.value||'',cidade:fm.ncid?.value||'',email:'',documento:'',nascimento:'',obs:'',criado:hoje()},'Cadastrou o hóspede '+nome)}
+      hid=uid();save('hospedes',hid,{nome,telefone:fm.ntel?.value||'',cidade:fm.ncid?.value||'',email:'',documento:pre.doc||'',nascimento:'',obs:'',criado:hoje()},'Cadastrou o hóspede '+nome)}
     const nome=hosp(hid).nome;let pagoResta=st.pago;const n=noites(st.ent,st.sai);
     divide().forEach(({qid,p},i,all)=>{const q=qto(qid),di=qd(p),tot=n*di,pg=i===all.length-1?pagoResta:Math.min(tot,pagoResta);pagoResta-=pg;
       const nid=id||uid();
@@ -1177,8 +1238,9 @@ ACT.recebiSinal=b=>{const r={id:b.dataset.id,...S.reservas[b.dataset.id]},l=irma
   l.forEach(x=>{const cabe=cent(Math.max(0,total(x)-(Number(x.pago)||0))),p=Math.min(cabe,f);if(p<=0)return;f=cent(f-p);const{id,...d}=x;save('reservas',id,{...d,pago:cent((Number(d.pago)||0)+p)})});
   log(`Recebeu o sinal de ${brl(v)} de ${hosp(r.hospedeId).nome}`);toast('Sinal registrado, reserva garantida');sheet.keep=1;verRes(b.dataset.id)};
 ACT.verOrc=b=>verOrc(b.dataset.id);
-ACT.orcZap=b=>{const o=S.orcamentos[b.dataset.id];if(o)window.open(`https://wa.me/${fone(o.telefone)||''}?text=${encodeURIComponent(textoOrc(o))}`,'_blank','noopener')};
-ACT.orcSim=b=>{const o=S.orcamentos[b.dataset.id];if(!o)return;formRes(null,{orc:b.dataset.id,h:o.hospedeId&&S.hospedes[o.hospedeId]?o.hospedeId:'',nome:o.nome,tel:o.telefone,d:o.entrada,s:o.saida,pes:o.pessoas,rooms:o.quartos,pp:o.pp,obs:o.obs})};
+ACT.colarMsg=()=>colarMsg();
+ACT.orcZap=b=>{const o=S.orcamentos[b.dataset.id];if(!o)return;if(!separaQuartos(o.entrada,o.saida,o.pessoas,1).ok)return toast('Não há mais vaga para essas datas');window.open(`https://wa.me/${fone(o.telefone)||''}?text=${encodeURIComponent(textoOrc(o))}`,'_blank','noopener')};
+ACT.orcSim=b=>{const o=S.orcamentos[b.dataset.id];if(!o)return;formRes(null,{orc:b.dataset.id,h:o.hospedeId&&S.hospedes[o.hospedeId]?o.hospedeId:'',nome:o.nome,tel:o.telefone,cid:o.cidade,doc:o.documento,d:o.entrada,s:o.saida,pes:o.pessoas,rooms:o.quartos,pp:o.pp,obs:o.obs})};
 ACT.delOrc=b=>confirmaDel('orcamentos',o=>'Descartou o orçamento de '+(o.nome||'cliente'))(b);
 ACT.verCad=b=>verCad(b.dataset.id);
 ACT.reservaCad=b=>{const c=S.cadastros[b.dataset.id];if(!c)return;const ok=c.entrada>=hoje();formRes(null,{h:hospDeCad(c),d:ok?c.entrada:'',s:ok?c.saida:'',pes:c.pessoas,obs:c.obs,cad:b.dataset.id})};
@@ -1201,7 +1263,7 @@ ACT.delPg=b=>{if(b.dataset.ok&&Date.now()-b.dataset.ok>600){const p=S.pagamentos
 ACT.zapPg=b=>{const f=S.funcionarios[b.dataset.id];window.open(`https://wa.me/${fone(f.telefone)}?text=${encodeURIComponent(b.dataset.t)}`,'_blank','noopener');fechar()};
 ACT.delLanc=confirmaDel('lancamentos',n=>'Excluiu o lançamento '+n.descricao);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&ACT[b.dataset.a]){e.preventDefault();const a=b.dataset.a;
-  const abre=['novoFunc','verFunc','editFunc','pagarFunc','novaRes','verRes','editRes','checkout','quarto','novoHosp','editHosp','novoQto','novoLanc','editLanc','editEq','aprovar','novoRecibo','verRecibo','emitente','emitirRes','verLembrete','verCad','reservaCad','verOrc','orcSim'];
+  const abre=['novoFunc','verFunc','editFunc','pagarFunc','novaRes','verRes','editRes','checkout','quarto','novoHosp','editHosp','novoQto','novoLanc','editLanc','editEq','aprovar','novoRecibo','verRecibo','emitente','emitirRes','verLembrete','verCad','reservaCad','verOrc','orcSim','colarMsg'];
   if(sheetOpen&&abre.includes(a)){sheetOpen=false;sheet.keep=1;$('#veil').classList.remove('on');$('#sheet').classList.remove('on');setTimeout(()=>ACT[a](b),200);return}
   ACT[a](b);return}
   const s=e.target.closest('[data-seg]');if(s){const v=s.dataset.v;({fres:()=>fres=v,andar:()=>andar=v,dias:()=>mDias=Number(v)})[s.dataset.seg]();render()}});
