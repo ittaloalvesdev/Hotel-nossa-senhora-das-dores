@@ -507,7 +507,8 @@ V.reservas=()=>{
 const linkCad=()=>(/^https?:/.test(location.origin)?location.origin:'https://hotel')+'/checkin';
 const passosCk=(p,l)=>`*Como fazer:*\n${p.map((t,i)=>`${i+1}️⃣ ${t}`).join('\n')}\n\n👉 ${l}`;
 const textoCad=()=>`Olá! 🙏 Para fazer a sua reserva no ${hotel().nome}, é só preencher este link. Leva um minuto!\n\n${passosCk(['Toque no link azul aqui embaixo','Escreva o seu nome, o WhatsApp e a cidade','Escolha o dia da chegada, o dia da saída e quantas pessoas vêm','Toque em *Enviar*','Vão aparecer os dados da sua estadia e o número do apartamento','O WhatsApp abre de novo com a mensagem pronta. É só tocar em *enviar* ✅'],linkCad())}\n\nA reserva fica garantida com o sinal de ${pctSinal()}%.\n\nSe tiver dificuldade, me chame aqui que eu preencho com você.`;
-const textoCk=(r,k)=>{const l=`${linkCad()}?r=${k}`,n=primeiroNome(hosp(r.hospedeId).nome);return r.precheckin?`Olá, ${n}! 🙏 Neste link você vê os dados da sua estadia no ${hotel().nome} e o número do seu apartamento:\n\n👉 ${l}\n\nQualquer dúvida, é só responder aqui.`:`Olá, ${n}! 🙏 A sua reserva no ${hotel().nome} está anotada, de ${br(r.entrada)} a ${br(r.saida)}.\n\nFaça agora o check-in pelo celular e chegue com tudo pronto. Leva um minuto!\n\n${passosCk(['Toque no link azul aqui embaixo','Confira o seu nome e complete os seus dados','Toque em *Fazer check-in*','Vão aparecer os dados da sua estadia e o número do seu apartamento','O WhatsApp abre de novo com a confirmação pronta. É só tocar em *enviar* ✅'],l)}\n\nEste link é só seu, não repasse para outras pessoas. Se tiver dificuldade, me chame aqui que eu faço com você.`};
+const textoPg=r=>{const l=irmaos(r).filter(ativa),t=cent(l.reduce((s,x)=>s+total(x),0)),pg=cent(l.reduce((s,x)=>s+(Number(x.pago)||0),0)),f=cent(t-pg),sf=sinalFalta(l);return f<=0?`✅ Pagamento completo: ${brl(t)}`:sf>0?`🔒 Para garantir a reserva, falta o sinal de ${brl(sf)}`:`✅ Sinal pago: ${brl(pg)} · Falta pagar: ${brl(f)}`};
+const textoCk=(r,k)=>{const l=`${linkCad()}?r=${k}`,n=primeiroNome(hosp(r.hospedeId).nome);return r.precheckin?`Olá, ${n}! 🙏 Neste link você vê os dados da sua estadia no ${hotel().nome} e o número do seu apartamento:\n\n👉 ${l}\n\n${textoPg(r)}\n\nQualquer dúvida, é só responder aqui.`:`Olá, ${n}! 🙏 A sua reserva no ${hotel().nome} está anotada, de ${br(r.entrada)} a ${br(r.saida)}.\n${textoPg(r)}\n\nFaça agora o check-in pelo celular e chegue com tudo pronto. Leva um minuto!\n\n${passosCk(['Toque no link azul aqui embaixo','Confira o seu nome e complete os seus dados','Toque em *Fazer check-in*','Vão aparecer os dados da sua estadia e o número do seu apartamento','O WhatsApp abre de novo com a confirmação pronta. É só tocar em *enviar* ✅'],l)}\n\nEste link é só seu, não repasse para outras pessoas. Se tiver dificuldade, me chame aqui que eu faço com você.`};
 /* reservas que o cliente fez sozinho e ainda não pagaram o sinal (uma linha por grupo) */
 const aguarda=r=>!!r.online&&r.status==='confirmada'&&sinalFalta(irmaos(r))>0;
 const aguardando=()=>{const v=new Set();return arr('reservas').filter(aguarda).sort((a,b)=>String(b.online).localeCompare(String(a.online))).filter(r=>{const k=chaveRes(r);return!v.has(k)&&v.add(k)})};
@@ -1042,6 +1043,11 @@ function verRes(id){
   ${r.status!=='cancelada'&&pode('recibos')?`<button type="button" class="big alt" data-a="emitirRes" data-id="${id}">Emitir recibo</button>`:''}
   ${r.status==='confirmada'?btnDel('cancelar',id,'Cancelar reserva'):''}`,null);
 }
+// logo depois de reservar: oferece mandar o check-in com as datas da reserva
+function posReserva(id){if(!S.reservas[id]||sheetOpen)return;const r={id,...S.reservas[id]},g=resumoGrupo(r);
+  sheet('Reserva criada',`<div class="det"><small>${esc(g.quartos)} · ${g.pessoas} pessoa${g.pessoas===1?'':'s'}</small><h2>${esc(hosp(r.hospedeId).nome)}</h2><small>${br(r.entrada)} a ${br(r.saida)}</small><small>${esc(textoPg(r))}</small></div>
+  <button type="button" class="big zapb" data-a="mandaCk" data-id="${id}">${I(IC.zap)}Mandar check-in</button><p class="note">O link já vai com as datas desta reserva. O cliente só preenche os dados dele. Se o sinal for pago depois, é só registrar na reserva: o mesmo link passa a mostrar o pagamento.</p>
+  <button type="button" class="big alt" data-a="verRes" data-id="${id}">Ver a reserva</button>`,null)}
 function formRes(id,pre={}){
   const r=id?S.reservas[id]:null;
   const st={ent:r?r.entrada:(pre.d||hoje()),sai:r?r.saida:(pre.s||addD(pre.d||hoje(),1)),pes:r?(Number(r.hospedes)||1):(Number(pre.pes)||2),
@@ -1111,14 +1117,15 @@ function formRes(id,pre={}){
     let hid=st.hid;const fm=$('#shB');
     if(st.novo||!hid){const nome=(fm.nnome?.value||'').trim();if(!nome)return'Escolha ou cadastre o hóspede.';
       hid=uid();save('hospedes',hid,{nome,telefone:fm.ntel?.value||'',cidade:fm.ncid?.value||'',email:'',documento:pre.doc||'',nascimento:'',obs:'',criado:hoje()},'Cadastrou o hóspede '+nome)}
-    const nome=hosp(hid).nome;let pagoResta=st.pago;const n=noites(st.ent,st.sai);
+    const nome=hosp(hid).nome;let ult,pagoResta=st.pago;const n=noites(st.ent,st.sai);
     divide().forEach(({qid,p},i,all)=>{const q=qto(qid),di=qd(p),tot=n*di,pg=i===all.length-1?pagoResta:Math.min(tot,pagoResta);pagoResta-=pg;
-      const nid=id||uid();
+      const nid=ult=id||uid();
       save('reservas',nid,{...(r||{status:'confirmada'}),hospedeId:hid,quartoId:qid,entrada:st.ent,saida:st.sai,hospedes:p,diaria:di,pago:Math.max(0,Math.round(pg*100)/100),obs:st.obs,criado:r?.criado||hoje(),criadoPor:r?.criadoPor||uidMe,grupo:all.length>1?`${nome} (${all.length} quartos)`:''},
         `${id?'Alterou':'Criou'} reserva de ${nome} no quarto ${q.numero} (${br(st.ent)} a ${br(st.sai)})`)});
     if(st.orc&&S.orcamentos[st.orc])del('orcamentos',st.orc);
     if(pre.cad&&S.cadastros[pre.cad])del('cadastros',pre.cad);
     toast(id?'Reserva atualizada':st.rooms.size>1?`${st.rooms.size} reservas criadas`:'Reserva criada');
+    if(!id)setTimeout(()=>posReserva(ult),0);
   },id?'Salvar alterações':'Confirmar reserva');
   const fm=$('#shB');
   const re=(...k)=>{k.forEach(x=>{const el=$('#r'+x);if(el)el.innerHTML={D:secDatas,Q:secQuartos,H:secHosp,V:secValor,T:secTot,O:secOrc}[x]()});if(k.some(x=>'DVT'.includes(x))){const o=$('#rO');if(o)o.innerHTML=secOrc()}};
